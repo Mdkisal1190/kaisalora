@@ -85,21 +85,21 @@ returns boolean language sql stable security definer set search_path = public, a
 $$;
 
 create or replace function public.app_owns_product(p_product uuid)
-returns boolean language sql stable security definer set search_path = public, auth as $
+returns boolean language sql stable security definer set search_path = public, auth as $owns_product$
   select exists (select 1 from public.products where id = p_product and seller_id = auth.uid());
-$;
+$owns_product$;
 
 -- Sellers may manage deliverable files only while a product is not published.
 -- To change files on a live product, first send the product back through moderation.
 create or replace function public.app_can_manage_product_files(p_product uuid)
-returns boolean language sql stable security definer set search_path = public, auth as $
+returns boolean language sql stable security definer set search_path = public, auth as $manage_product_files$
   select exists (
     select 1 from public.products p
     where p.id = p_product
       and (public.app_is_admin()
         or (p.seller_id = auth.uid() and p.status in ('draft','pending','rejected')))
   );
-$;
+$manage_product_files$;
 
 create or replace function public.app_has_purchased(p_product uuid)
 returns boolean language sql stable security definer set search_path = public, auth as $$
