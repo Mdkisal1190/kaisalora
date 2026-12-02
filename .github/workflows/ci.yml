@@ -1,0 +1,31 @@
+name: KAISALORA CI
+
+on:
+  pull_request:
+    branches:
+      - agent-and-auth-wiring-for-kaisalora-7ce7
+      - kaisalora-safety-fixes
+  push:
+    branches:
+      - kaisalora-safety-fixes
+      - kaisalora-marketplace-pages
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Build Next.js app
+        run: npm run build
