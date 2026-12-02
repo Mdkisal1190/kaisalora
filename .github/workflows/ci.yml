@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - kaisalora-safety-fixes
+      - kaisalora-marketplace-pages
 
 permissions:
   contents: read
