@@ -5,6 +5,20 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MIME_BY_EXTENSION = {
+  pdf: "application/pdf", zip: "application/zip", csv: "text/csv", txt: "text/plain",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  doc: "application/msword", xls: "application/vnd.ms-excel", ppt: "application/vnd.ms-powerpoint",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif"
+};
+const ALLOWED_MIME_TYPES = new Set(Object.values(MIME_BY_EXTENSION));
+
+function getSafeContentType(file) {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  return (file.type && ALLOWED_MIME_TYPES.has(file.type)) ? file.type : MIME_BY_EXTENSION[extension] || "";
+}
 
 function makeSlug(value) {
   const base = value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54) || "digital-product";
@@ -27,6 +41,7 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
     setMessage("");
     if (!file) { setMessage("Please choose the digital product file."); return; }
     if (file.size > MAX_FILE_SIZE) { setMessage("File is larger than the 50 MB limit."); return; }
+    if (!getSafeContentType(file)) { setMessage("Allowed files: PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint, PNG, JPG, WEBP or GIF."); return; }
     if (!categories.length || !categoryId) { setMessage("No product categories are available yet."); return; }
     const amount = Number(price);
     if (!Number.isFinite(amount) || amount < 0) { setMessage("Enter a valid non-negative price."); return; }
@@ -57,7 +72,7 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
       storagePath = productId + "/" + crypto.randomUUID() + "-" + safeName;
       const { error: uploadError } = await supabase.storage.from("digital-products").upload(storagePath, file, {
         upsert: false,
-        contentType: file.type || "application/octet-stream"
+        contentType: getSafeContentType(file)
       });
       if (uploadError) throw uploadError;
 
@@ -66,7 +81,7 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
         storage_path: storagePath,
         file_name: file.name.slice(0, 255),
         file_size: file.size,
-        mime_type: file.type || "application/octet-stream"
+        mime_type: getSafeContentType(file)
       });
       if (metadataError) {
         await supabase.storage.from("digital-products").remove([storagePath]);
@@ -101,7 +116,7 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
         <label>Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} required>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
         <div className="creator-price-row"><label>Price<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} required /></label><label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD</option><option value="BDT">BDT</option></select></label></div>
         <label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} placeholder="Explain what the customer receives." /></label>
-        <label>Digital product file<input id="creator-product-file" type="file" required onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="field-hint">Maximum 50 MB. Files stay private until a customer is eligible to download.</span></label>
+        <label>Digital product file<input id="creator-product-file" type="file" accept=".pdf,.zip,.csv,.txt,.xlsx,.docx,.pptx,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.gif" required onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="field-hint">Maximum 50 MB. PDF, ZIP, spreadsheet, document and image files. Files stay private until a customer is eligible to download.</span></label>
         <button className="primary-button auth-submit" disabled={busy}>{busy ? "Uploading securely…" : "Upload and submit for review"}</button>
         {message && <p className="form-message" role="status">{message}</p>}
       </form>
