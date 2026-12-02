@@ -40,7 +40,7 @@ export default function AuthForm({ mode = "login" }) {
       setMessage("Account created. Check your email to confirm your account, then sign in.");
       return;
     }
-    router.push("/explore");
+    router.push("/dashboard");
     router.refresh();
   }
 
