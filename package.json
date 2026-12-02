@@ -12,7 +12,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "latest",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.57.0",
     "next": "^15.5.0",
@@ -25,7 +24,8 @@
     "typescript": "^5.0.0",
     "tailwindcss": "^4.0.0",
     "@tailwindcss/postcss": "^4.0.0",
-    "wrangler": "latest"
+    "wrangler": "latest",
+    "@opennextjs/cloudflare": "latest"
   },
   "overrides": {
     "next": {
