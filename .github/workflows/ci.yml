@@ -4,10 +4,10 @@ on:
   pull_request:
     branches:
       - agent-and-auth-wiring-for-kaisalora-7ce7
+      - kaisalora-safety-fixes
   push:
     branches:
       - kaisalora-safety-fixes
-      - kaisalora-marketplace-pages
       - kaisalora-marketplace-pages
 
 permissions:
