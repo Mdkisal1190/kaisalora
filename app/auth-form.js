@@ -24,13 +24,20 @@ export default function AuthForm({ mode = "login" }) {
     }
     setBusy(true);
     const supabase = createClient();
-    const result = signup
-      ? await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { display_name: displayName.trim() } },
-        })
-      : await supabase.auth.signInWithPassword({ email, password });
+    let result;
+    try {
+      result = signup
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: displayName.trim() } },
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
+    } catch (error) {
+      setBusy(false);
+      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      return;
+    }
     setBusy(false);
     if (result.error) {
       setMessage(result.error.message);
@@ -40,7 +47,12 @@ export default function AuthForm({ mode = "login" }) {
       setMessage("Account created. Check your email to confirm your account, then sign in.");
       return;
     }
-    router.push("/dashboard");
+    const requestedPath = new URLSearchParams(window.location.search).get("next");
+    const destination =
+      requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//")
+        ? requestedPath
+        : "/dashboard";
+    router.push(destination);
     router.refresh();
   }
 
