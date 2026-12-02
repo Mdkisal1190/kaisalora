@@ -20,9 +20,28 @@ export default async function AdminPage() {
     supabase.rpc("app_admin_stats")
   ]);
 
+  const pendingIds = (products || []).map(product => product.id);
+  let reviewProducts = products || [];
+  if (pendingIds.length) {
+    const { data: files } = await supabase.from("product_files")
+      .select("product_id,storage_path,file_name,file_size,mime_type")
+      .in("product_id", pendingIds);
+    const fileByProduct = new Map();
+    for (const file of files || []) {
+      const { data: signed } = await supabase.storage.from("digital-products").createSignedUrl(file.storage_path, 300);
+      fileByProduct.set(file.product_id, {
+        file_name: file.file_name,
+        file_size: file.file_size,
+        mime_type: file.mime_type,
+        file_url: signed?.signedUrl || null
+      });
+    }
+    reviewProducts = reviewProducts.map(product => ({ ...product, ...(fileByProduct.get(product.id) || {}) }));
+  }
+
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/creator">Creator workspace</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin review</h1><p>Review creator applications and digital products before they are listed publicly.</p></section>
-    <AdminPanel initialCreators={creators || []} initialProducts={products || []} stats={stats || null} />
+    <AdminPanel initialCreators={creators || []} initialProducts={reviewProducts} stats={stats || null} />
   </main>;
 }
