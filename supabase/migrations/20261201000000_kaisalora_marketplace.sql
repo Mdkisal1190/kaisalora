@@ -264,7 +264,7 @@ drop function if exists public.app_creator_stats();
 
 create function public.app_creator_stats()
 returns table (product_id uuid, currency text, sales bigint, revenue numeric)
-language sql stable security definer set search_path = public, auth as $
+language sql stable security definer set search_path = public, auth as $creator_stats$
   select oi.product_id, o.currency, count(*)::bigint,
          coalesce(sum(oi.price_at_purchase), 0)
   from public.order_items oi
@@ -272,7 +272,7 @@ language sql stable security definer set search_path = public, auth as $
   join public.products p on p.id = oi.product_id
   where p.seller_id = auth.uid() and o.status = 'paid'
   group by oi.product_id, o.currency;
-$;
+$creator_stats$;
 
 create or replace function public.app_admin_stats()
 returns json language plpgsql stable security definer set search_path = public, auth as $$
