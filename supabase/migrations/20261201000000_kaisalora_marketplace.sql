@@ -206,12 +206,26 @@ end $$;
 
 create or replace function public.app_claim_free_product(p_product uuid)
 returns uuid language plpgsql security definer set search_path = public, auth as $$
-declare uid uuid := auth.uid(); v_price numeric; v_currency text; v_order uuid;
+declare
+  uid uuid := auth.uid();
+  v_price numeric;
+  v_currency text;
+  v_seller uuid;
+  v_order uuid;
 begin
   if uid is null then raise exception 'Not authenticated'; end if;
-  select price, currency into v_price, v_currency
-  from public.products where id = p_product and status = 'published';
+
+  -- Serialize claims for this user/product pair to prevent duplicate orders.
+  perform pg_advisory_xact_lock(hashtextextended(uid::text || ':' || p_product::text, 0));
+
+  select price, currency, seller_id
+    into v_price, v_currency, v_seller
+  from public.products
+  where id = p_product and status = 'published'
+  for share;
+
   if not found then raise exception 'Product not available'; end if;
+  if v_seller = uid then raise exception 'You cannot claim your own product'; end if;
   if coalesce(v_price, 0) <> 0 then raise exception 'This product requires payment'; end if;
   if public.app_has_purchased(p_product) then return null; end if;
 
