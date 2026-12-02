@@ -8,6 +8,7 @@ on:
       - kaisalora-safety-fixes
   push:
     branches:
+      - main
       - cloudflare-opennext-setup
       - kaisalora-safety-fixes
       - kaisalora-marketplace-pages
