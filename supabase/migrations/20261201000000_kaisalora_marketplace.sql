@@ -227,7 +227,7 @@ end $$;
 
 -- Admin-only creator application decision. Approval also grants creator role.
 create or replace function public.app_admin_review_creator(p_user uuid, p_status text)
-returns void language plpgsql security definer set search_path = public, auth as $
+returns void language plpgsql security definer set search_path = public, auth as $creator_review$
 begin
   if not public.app_is_admin() then raise exception 'Admins only'; end if;
   if p_status not in ('approved', 'rejected') then
@@ -245,7 +245,7 @@ begin
     set role = 'creator', updated_at = now()
     where id = p_user;
   end if;
-end $;
+end $creator_review$;
 
 create or replace function public.app_claim_free_product(p_product uuid)
 returns uuid language plpgsql security definer set search_path = public, auth as $$
