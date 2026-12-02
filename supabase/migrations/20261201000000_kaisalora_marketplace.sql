@@ -378,6 +378,7 @@ grant select on public.order_items to authenticated;
 
 revoke all on public.creators from anon, authenticated;
 grant select (id, created_at, store_name, bio, website, avatar_url, is_verified) on public.creators to anon, authenticated;
+grant select (application_status) on public.creators to authenticated;
 grant insert (id, store_name, bio, application_status) on public.creators to authenticated;
 grant update (store_name, bio, website, avatar_url) on public.creators to authenticated;
 
@@ -447,7 +448,8 @@ create policy kaisalora_order_items_select on public.order_items
   ));
 
 create policy kaisalora_creators_select on public.creators
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (application_status = 'approved' or id = auth.uid() or public.app_is_admin());
 create policy kaisalora_creators_update on public.creators
   for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
