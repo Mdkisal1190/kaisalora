@@ -178,17 +178,22 @@ begin
   if uid is null then raise exception 'Not authenticated'; end if;
   if coalesce(length(trim(p_store_name)), 0) < 2 then raise exception 'Store name is too short'; end if;
 
-  insert into public.creators (id, store_name, bio, application_status)
+  insert into public.profiles (id, display_name)
+  select u.id, split_part(u.email, '@', 1)
+  from auth.users u where u.id = uid
+  on conflict (id) do nothing;
+
+  insert into public.creators as current_creator (id, store_name, bio, application_status)
   values (uid, left(trim(p_store_name), 80), left(coalesce(p_bio, ''), 1000), 'pending')
   on conflict (id) do update
     set store_name = excluded.store_name,
         bio = excluded.bio,
         application_status = case
-          when public.creators.application_status = 'approved' then 'approved'
+          when current_creator.application_status = 'approved' then 'approved'
           else 'pending'
         end,
         updated_at = now();
-end $$;
+end $;
 
 create or replace function public.app_admin_set_role(p_user uuid, p_role text)
 returns void language plpgsql security definer set search_path = public, auth as $$
