@@ -366,10 +366,14 @@ grant insert, update, delete on public.categories to authenticated;
 
 revoke all on public.products from anon, authenticated;
 grant select on public.products to anon, authenticated;
-grant insert, update, delete on public.products to authenticated;
+grant insert (seller_id, title, description, short_description, slug, category_id, price, currency, thumbnail_url, tags, status) on public.products to authenticated;
+grant update (title, description, short_description, slug, category_id, price, currency, thumbnail_url, tags, status, rejection_reason, is_featured, published_at) on public.products to authenticated;
+grant delete on public.products to authenticated;
 
 revoke all on public.product_files from anon, authenticated;
-grant select, insert, delete on public.product_files to authenticated;
+grant select on public.product_files to authenticated;
+grant insert (product_id, storage_path, file_name, file_size, mime_type) on public.product_files to authenticated;
+grant delete on public.product_files to authenticated;
 
 revoke all on public.orders from anon, authenticated;
 grant select on public.orders to authenticated;
