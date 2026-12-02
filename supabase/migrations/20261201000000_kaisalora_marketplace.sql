@@ -159,9 +159,16 @@ begin
     new.rejection_reason := old.rejection_reason;
   end if;
 
+  -- Any seller-editable content change to a live product sends it back
+  -- to moderation, including metadata used by search and category pages.
   if old.status = 'published' and (
        new.title is distinct from old.title or
        new.description is distinct from old.description or
+       new.short_description is distinct from old.short_description or
+       new.slug is distinct from old.slug or
+       new.category_id is distinct from old.category_id or
+       new.thumbnail_url is distinct from old.thumbnail_url or
+       new.tags is distinct from old.tags or
        new.price is distinct from old.price or
        new.currency is distinct from old.currency) then
     new.status := 'pending';
@@ -244,16 +251,20 @@ begin
   return v_order;
 end $$;
 
-create or replace function public.app_creator_stats()
-returns table (product_id uuid, sales bigint, revenue numeric)
-language sql stable security definer set search_path = public, auth as $$
-  select oi.product_id, count(*)::bigint, coalesce(sum(oi.price_at_purchase), 0)
+-- Drop before changing the table-return signature to include currency.
+drop function if exists public.app_creator_stats();
+
+create function public.app_creator_stats()
+returns table (product_id uuid, currency text, sales bigint, revenue numeric)
+language sql stable security definer set search_path = public, auth as $
+  select oi.product_id, p.currency, count(*)::bigint,
+         coalesce(sum(oi.price_at_purchase), 0)
   from public.order_items oi
   join public.orders o on o.id = oi.order_id
   join public.products p on p.id = oi.product_id
   where p.seller_id = auth.uid() and o.status = 'paid'
-  group by oi.product_id;
-$$;
+  group by oi.product_id, p.currency;
+$;
 
 create or replace function public.app_admin_stats()
 returns json language plpgsql stable security definer set search_path = public, auth as $$
