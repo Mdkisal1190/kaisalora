@@ -25,7 +25,7 @@ export default async function ExplorePage() {
       <section className="page-intro"><div className="eyebrow">DISCOVER SOMETHING USEFUL</div><h1>Explore digital products</h1><p>Find templates, guides, design resources and tools for your next idea.</p></section>
       {unavailable ? <section className="empty-state"><h2>Marketplace is being prepared</h2><p>Product browsing will appear here when the marketplace database is connected.</p></section> :
         products.length === 0 ? <section className="empty-state"><h2>New ideas are coming</h2><p>No published products yet. Check back soon.</p><Link className="primary-button" href="/sell">Become a creator</Link></section> :
-        <section className="product-grid">{products.map(product=><article className="product-card" key={product.id}><div className="product-art">K.</div><h2>{product.title}</h2><p>{product.description || "A digital resource from the KAISALORA marketplace."}</p><strong>{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</strong></article>)}</section>}
+        <section className="product-grid">{products.map(product=><Link className="product-card" href={`/product/${product.id}`} key={product.id}><div className="product-art">K.</div><h2>{product.title}</h2><p>{product.description || "A digital resource from the KAISALORA marketplace."}</p><strong>{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</strong></Link>)}</section>}
     </main>
   );
 }
