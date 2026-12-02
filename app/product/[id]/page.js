@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  if (!isSupabaseConfigured) return { title: "Product | KAISALORA" };
+  const supabase = await createClient();
+  const { data } = await supabase.from("products").select("title").eq("id", id).eq("status", "published").maybeSingle();
+  return { title: data?.title ? `${data.title} | KAISALORA` : "Product | KAISALORA" };
+}
+
+export default async function ProductPage({ params }) {
+  const { id } = await params;
+  if (!isSupabaseConfigured) {
+    return <main className="page-shell"><header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><Link href="/explore">Explore</Link></header><section className="empty-state"><h1>Marketplace is being prepared</h1><p>Product information will be available once the marketplace is connected.</p></section></main>;
+  }
+  const supabase = await createClient();
+  const { data: product, error } = await supabase.from("products")
+    .select("id,title,description,price,currency,created_at")
+    .eq("id", id).eq("status", "published").maybeSingle();
+  if (error || !product) notFound();
+
+  return <main className="page-shell">
+    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link></nav><Link className="login-button" href="/login">Sign in</Link></header>
+    <section className="product-detail">
+      <div className="product-detail-art">K.</div>
+      <div className="product-detail-copy"><div className="eyebrow">DIGITAL PRODUCT</div><h1>{product.title}</h1><div className="product-detail-price">{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</div><p>{product.description || "A digital resource from the KAISALORA marketplace."}</p><div className="purchase-notice"><strong>Purchases are not enabled yet.</strong><span>KAISALORA is preparing secure checkout and downloads. No payment will be requested on this page.</span></div><Link className="primary-button" href="/signup">Create an account</Link><p className="muted"><Link href="/explore">← Back to explore</Link></p></div>
+    </section>
+  </main>;
+}
