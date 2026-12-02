@@ -85,9 +85,21 @@ returns boolean language sql stable security definer set search_path = public, a
 $$;
 
 create or replace function public.app_owns_product(p_product uuid)
-returns boolean language sql stable security definer set search_path = public, auth as $$
+returns boolean language sql stable security definer set search_path = public, auth as $
   select exists (select 1 from public.products where id = p_product and seller_id = auth.uid());
-$$;
+$;
+
+-- Sellers may manage deliverable files only while a product is not published.
+-- To change files on a live product, first send the product back through moderation.
+create or replace function public.app_can_manage_product_files(p_product uuid)
+returns boolean language sql stable security definer set search_path = public, auth as $
+  select exists (
+    select 1 from public.products p
+    where p.id = p_product
+      and (public.app_is_admin()
+        or (p.seller_id = auth.uid() and p.status in ('draft','pending','rejected')))
+  );
+$;
 
 create or replace function public.app_has_purchased(p_product uuid)
 returns boolean language sql stable security definer set search_path = public, auth as $$
@@ -324,12 +336,14 @@ revoke all on function public.app_become_creator(text, text) from public, anon;
 revoke all on function public.app_admin_set_role(uuid, text) from public, anon;
 revoke all on function public.app_admin_review_creator(uuid, text) from public, anon;
 revoke all on function public.app_claim_free_product(uuid) from public, anon;
+revoke all on function public.app_can_manage_product_files(uuid) from public, anon;
 revoke all on function public.app_creator_stats() from public, anon;
 revoke all on function public.app_admin_stats() from public, anon;
 grant execute on function public.app_become_creator(text, text) to authenticated;
 grant execute on function public.app_admin_set_role(uuid, text) to authenticated;
 grant execute on function public.app_admin_review_creator(uuid, text) to authenticated;
 grant execute on function public.app_claim_free_product(uuid) to authenticated;
+grant execute on function public.app_can_manage_product_files(uuid) to authenticated;
 grant execute on function public.app_creator_stats() to authenticated;
 grant execute on function public.app_admin_stats() to authenticated;
 grant execute on function public.app_is_admin() to anon, authenticated;
@@ -419,10 +433,10 @@ create policy kaisalora_product_files_select on public.product_files
   using (public.app_is_admin() or public.app_owns_product(product_id) or public.app_has_purchased(product_id));
 create policy kaisalora_product_files_insert on public.product_files
   for insert to authenticated
-  with check (public.app_owns_product(product_id) and storage_path like (product_id::text || '/%'));
+  with check (public.app_can_manage_product_files(product_id) and storage_path like (product_id::text || '/%'));
 create policy kaisalora_product_files_delete on public.product_files
   for delete to authenticated
-  using (public.app_is_admin() or public.app_owns_product(product_id));
+  using (public.app_can_manage_product_files(product_id));
 
 create policy kaisalora_orders_select on public.orders
   for select to authenticated using (customer_id = auth.uid() or public.app_is_admin());
@@ -464,12 +478,10 @@ create policy kaisalora_files_read on storage.objects for select to authenticate
   ));
 drop policy if exists kaisalora_files_insert on storage.objects;
 create policy kaisalora_files_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'digital-products' and public.app_owns_product(public.app_storage_product_id(name)));
+  with check (bucket_id = 'digital-products' and public.app_can_manage_product_files(public.app_storage_product_id(name)));
 drop policy if exists kaisalora_files_delete on storage.objects;
 create policy kaisalora_files_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'digital-products' and (
-    public.app_is_admin() or public.app_owns_product(public.app_storage_product_id(name))
-  ));
+  using (bucket_id = 'digital-products' and public.app_can_manage_product_files(public.app_storage_product_id(name)));
 
 drop policy if exists kaisalora_media_read on storage.objects;
 create policy kaisalora_media_read on storage.objects for select
