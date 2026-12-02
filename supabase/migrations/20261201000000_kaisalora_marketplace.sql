@@ -350,7 +350,8 @@ grant select on public.categories to anon, authenticated;
 grant insert, update, delete on public.categories to authenticated;
 
 revoke all on public.products from anon, authenticated;
-grant select, insert, update, delete on public.products to authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
 
 revoke all on public.product_files from anon, authenticated;
 grant select, insert, delete on public.product_files to authenticated;
