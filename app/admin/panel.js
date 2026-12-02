@@ -1,0 +1,50 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export default function AdminPanel({ initialCreators, initialProducts, stats }) {
+  const [creators, setCreators] = useState(initialCreators);
+  const [products, setProducts] = useState(initialProducts);
+  const [busyId, setBusyId] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function reviewCreator(id, status) {
+    setBusyId(id); setMessage("");
+    try {
+      const { error } = await createClient().rpc("app_admin_review_creator", { p_user: id, p_status: status });
+      if (error) throw error;
+      setCreators(rows => rows.filter(row => row.id !== id));
+      setMessage("Creator application " + status + ".");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update creator application.");
+    } finally { setBusyId(""); }
+  }
+
+  async function reviewProduct(id, status) {
+    setBusyId(id); setMessage("");
+    try {
+      const client = createClient();
+      const { error } = await client.from("products").update({
+        status,
+        rejection_reason: status === "rejected" ? "Please review the product details and resubmit." : null
+      }).eq("id", id);
+      if (error) throw error;
+      setProducts(rows => rows.filter(row => row.id !== id));
+      setMessage("Product " + status + ".");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update product.");
+    } finally { setBusyId(""); }
+  }
+
+  return <section className="admin-content">
+    {message && <p className="form-message" role="status">{message}</p>}
+    {stats && <div className="admin-stats">{[["Users",stats.users],["Creators",stats.creators],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
+    <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">CREATOR APPLICATIONS</div><h2>Waiting for approval</h2></div><span className="muted">{creators.length} pending</span></div>
+      {!creators.length ? <div className="empty-state"><h3>No pending applications</h3><p>New creator applications will appear here.</p></div> : <div className="admin-review-list">{creators.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.store_name}</h3><p>{row.bio || "No introduction provided."}</p><span className="field-hint">User ID: {row.id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"approved")}>{busyId===row.id?"Saving…":"Approve"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"rejected")}>Reject</button></div></article>)}</div>}
+    </section>
+    <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT MODERATION</div><h2>Products to review</h2></div><span className="muted">{products.length} pending</span></div>
+      {!products.length ? <div className="empty-state"><h3>No pending products</h3><p>Creator uploads will appear here before public listing.</p></div> : <div className="admin-review-list">{products.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong>{row.file_name && <span className="field-hint">File: {row.file_name} · {Math.ceil((row.file_size || 0) / 1024)} KB</span>}{row.file_url && <a className="secondary-button admin-file-link" href={row.file_url} target="_blank" rel="noreferrer">Review private file</a>}<span className="field-hint">Seller: {row.seller_id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"published")}>{busyId===row.id?"Saving…":"Publish"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"rejected")}>Reject</button></div></article>)}</div>}
+    </section>
+  </section>;
+}
