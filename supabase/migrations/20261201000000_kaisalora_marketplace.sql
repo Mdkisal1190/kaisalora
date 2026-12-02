@@ -455,7 +455,9 @@ create policy kaisalora_creators_update on public.creators
 -- 8. Storage: use the already-existing private digital-products bucket.
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('digital-products', 'digital-products', false, 52428800)
-on conflict (id) do update set public = false;
+on conflict (id) do update
+set public = false,
+    file_size_limit = excluded.file_size_limit;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-media', 'product-media', true, 5242880, array['image/png','image/jpeg','image/webp','image/gif'])
