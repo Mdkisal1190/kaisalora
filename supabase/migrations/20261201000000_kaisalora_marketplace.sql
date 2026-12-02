@@ -123,12 +123,18 @@ returns trigger language plpgsql security definer set search_path = public, auth
 begin
   new.updated_at := now();
 
-  if auth.uid() is null or public.app_is_admin() then
+  -- Only the trusted service role or a verified admin may bypass seller rules.
+  -- A missing auth.uid() alone must never be treated as an admin session.
+  if coalesce(auth.role(), '') = 'service_role' or public.app_is_admin() then
     if new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from 'published') then
       new.published_at := coalesce(new.published_at, now());
       new.rejection_reason := null;
     end if;
     return new;
+  end if;
+
+  if auth.uid() is null then
+    raise exception 'Authentication required';
   end if;
 
   if tg_op = 'INSERT' then
