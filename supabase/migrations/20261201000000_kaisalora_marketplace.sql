@@ -455,11 +455,12 @@ create policy kaisalora_creators_update on public.creators
   for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
 -- 8. Storage: use the already-existing private digital-products bucket.
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('digital-products', 'digital-products', false, 52428800)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('digital-products', 'digital-products', false, 52428800, array['application/pdf','application/zip','application/x-zip-compressed','text/csv','text/plain','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/msword','application/vnd.ms-excel','application/vnd.ms-powerpoint','image/png','image/jpeg','image/webp','image/gif'])
 on conflict (id) do update
 set public = false,
-    file_size_limit = excluded.file_size_limit;
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-media', 'product-media', true, 5242880, array['image/png','image/jpeg','image/webp','image/gif'])
