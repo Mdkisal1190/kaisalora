@@ -225,6 +225,28 @@ begin
   update public.profiles set role = p_role, updated_at = now() where id = p_user;
 end $$;
 
+-- Admin-only creator application decision. Approval also grants creator role.
+create or replace function public.app_admin_review_creator(p_user uuid, p_status text)
+returns void language plpgsql security definer set search_path = public, auth as $
+begin
+  if not public.app_is_admin() then raise exception 'Admins only'; end if;
+  if p_status not in ('approved', 'rejected') then
+    raise exception 'Invalid creator application decision';
+  end if;
+
+  update public.creators
+  set application_status = p_status, updated_at = now()
+  where id = p_user;
+
+  if not found then raise exception 'Creator application not found'; end if;
+
+  if p_status = 'approved' then
+    update public.profiles
+    set role = 'creator', updated_at = now()
+    where id = p_user;
+  end if;
+end $;
+
 create or replace function public.app_claim_free_product(p_product uuid)
 returns uuid language plpgsql security definer set search_path = public, auth as $$
 declare
@@ -300,11 +322,13 @@ end $$;
 
 revoke all on function public.app_become_creator(text, text) from public, anon;
 revoke all on function public.app_admin_set_role(uuid, text) from public, anon;
+revoke all on function public.app_admin_review_creator(uuid, text) from public, anon;
 revoke all on function public.app_claim_free_product(uuid) from public, anon;
 revoke all on function public.app_creator_stats() from public, anon;
 revoke all on function public.app_admin_stats() from public, anon;
 grant execute on function public.app_become_creator(text, text) to authenticated;
 grant execute on function public.app_admin_set_role(uuid, text) to authenticated;
+grant execute on function public.app_admin_review_creator(uuid, text) to authenticated;
 grant execute on function public.app_claim_free_product(uuid) to authenticated;
 grant execute on function public.app_creator_stats() to authenticated;
 grant execute on function public.app_admin_stats() to authenticated;
