@@ -5,8 +5,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/env";
 
-export const metadata = { title: "Sell on KAISALORA" };
-
 export default function SellPage() {
   const [store, setStore] = useState("");
   const [bio, setBio] = useState("");
