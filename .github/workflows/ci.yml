@@ -3,6 +3,7 @@ name: KAISALORA CI
 on:
   pull_request:
     branches:
+      - main
       - agent-and-auth-wiring-for-kaisalora-7ce7
       - kaisalora-safety-fixes
   push:
@@ -27,5 +28,5 @@ jobs:
         run: npm install
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=moderate
-      - name: Build Next.js app
-        run: npm run build
+      - name: Build Next.js app for Cloudflare Workers
+        run: npx @opennextjs/cloudflare build
