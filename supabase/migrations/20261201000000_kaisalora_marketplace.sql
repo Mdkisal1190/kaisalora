@@ -193,7 +193,7 @@ begin
           else 'pending'
         end,
         updated_at = now();
-end $;
+end $$;
 
 create or replace function public.app_admin_set_role(p_user uuid, p_role text)
 returns void language plpgsql security definer set search_path = public, auth as $$
