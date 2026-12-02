@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+function makeSlug(value) {
+  const base = value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54) || "digital-product";
+  return base + "-" + crypto.randomUUID().slice(0, 8);
+}
+
+export default function CreatorWorkspace({ categories, initialProducts, storeName }) {
+  const [products, setProducts] = useState(initialProducts);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState(categories[0]?.id || "");
+  const [price, setPrice] = useState("0");
+  const [currency, setCurrency] = useState("USD");
+  const [file, setFile] = useState(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    setMessage("");
+    if (!file) { setMessage("Please choose the digital product file."); return; }
+    if (file.size > MAX_FILE_SIZE) { setMessage("File is larger than the 50 MB limit."); return; }
+    if (!categories.length || !categoryId) { setMessage("No product categories are available yet."); return; }
+    const amount = Number(price);
+    if (!Number.isFinite(amount) || amount < 0) { setMessage("Enter a valid non-negative price."); return; }
+
+    setBusy(true);
+    const supabase = createClient();
+    let productId = null;
+    let storagePath = null;
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) { window.location.href = "/login?next=/creator"; return; }
+
+      const { data: product, error: productError } = await supabase.from("products").insert({
+        seller_id: user.id,
+        title: title.trim(),
+        description: description.trim(),
+        category_id: categoryId,
+        price: amount,
+        currency,
+        slug: makeSlug(title),
+        status: "draft"
+      }).select("id,title,status,price,currency,created_at").single();
+      if (productError) throw productError;
+      productId = product.id;
+
+      const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-100) || "download";
+      storagePath = productId + "/" + crypto.randomUUID() + "-" + safeName;
+      const { error: uploadError } = await supabase.storage.from("digital-products").upload(storagePath, file, {
+        upsert: false,
+        contentType: file.type || "application/octet-stream"
+      });
+      if (uploadError) throw uploadError;
+
+      const { error: metadataError } = await supabase.from("product_files").insert({
+        product_id: productId,
+        storage_path: storagePath,
+        file_name: file.name.slice(0, 255),
+        file_size: file.size,
+        mime_type: file.type || "application/octet-stream"
+      });
+      if (metadataError) {
+        await supabase.storage.from("digital-products").remove([storagePath]);
+        throw metadataError;
+      }
+
+      const { error: reviewError } = await supabase.from("products").update({ status: "pending" }).eq("id", productId);
+      if (reviewError) throw reviewError;
+
+      setProducts(current => [{ ...product, status: "pending" }, ...current]);
+      setTitle("");
+      setDescription("");
+      setPrice("0");
+      setFile(null);
+      const input = document.getElementById("creator-product-file");
+      if (input) input.value = "";
+      setMessage("Product uploaded and sent for admin review. It will appear publicly after approval.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Upload failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <main className="page-shell">
+    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav><span className="creator-store-name">{storeName}</span></header>
+    <section className="page-intro"><div className="eyebrow">CREATOR WORKSPACE</div><h1>Your digital store</h1><p>Upload a product file, set its price and submit it for review. Products are not public until an admin approves them.</p></section>
+    <section className="creator-layout">
+      <form className="creator-form" onSubmit={submit}>
+        <h2>Upload a product</h2>
+        <label>Product title<input value={title} onChange={e=>setTitle(e.target.value)} required minLength={3} maxLength={120} placeholder="Example: Small Business Tracker" /></label>
+        <label>Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} required>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+        <div className="creator-price-row"><label>Price<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} required /></label><label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD</option><option value="BDT">BDT</option></select></label></div>
+        <label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} placeholder="Explain what the customer receives." /></label>
+        <label>Digital product file<input id="creator-product-file" type="file" required onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="field-hint">Maximum 50 MB. Files stay private until a customer is eligible to download.</span></label>
+        <button className="primary-button auth-submit" disabled={busy}>{busy ? "Uploading securely…" : "Upload and submit for review"}</button>
+        {message && <p className="form-message" role="status">{message}</p>}
+      </form>
+      <section className="creator-products"><div className="section-heading"><div><div className="eyebrow">YOUR CATALOGUE</div><h2>Your products</h2></div><span className="muted">{products.length} items</span></div>
+        {!products.length ? <div className="empty-state"><h3>No products yet</h3><p>Your uploaded products will appear here.</p></div> : <div className="creator-product-list">{products.map(product=><article className="creator-product-row" key={product.id}><div><strong>{product.title}</strong><span>{product.currency || "USD"} {product.price} · {new Date(product.created_at).toLocaleDateString()}</span></div><span className={"status-pill status-" + product.status}>{product.status}</span></article>)}</div>}
+      </section>
+    </section>
+  </main>;
+}
