@@ -312,3 +312,12 @@ footer {
 .purchase-notice{display:grid;gap:7px;padding:16px;margin:25px 0;border:1px solid #a78bfa45;border-radius:12px;background:#8b5cf615;color:#ddd6fe;font-size:13px;line-height:1.6}
 .purchase-notice span{color:#a1a1aa}
 @media(max-width:700px){.product-detail{grid-template-columns:1fr;gap:25px;margin:15px auto;padding:15px 5%}.product-detail-art{min-height:230px;font-size:72px}}
+
+.dashboard-section{padding:10px 7% 50px}
+.orders-list{display:grid;gap:12px}
+.order-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 20px;border:1px solid #ffffff1c;border-radius:14px;background:#111625}
+.order-row>div:first-child{display:grid;gap:6px}
+.order-row>div:first-child span{font-size:12px;color:#a1a1aa}
+.order-total{font-weight:700;color:#c4b5fd}
+.order-status{font-size:12px;text-transform:capitalize;color:#d4d4d8;padding:6px 10px;border-radius:20px;background:#ffffff12}
+@media(max-width:700px){.dashboard-section{padding:10px 5% 40px}.order-row{align-items:flex-start;flex-wrap:wrap}}
