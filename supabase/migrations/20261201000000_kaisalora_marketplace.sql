@@ -319,6 +319,7 @@ begin
     'pending', (select count(*) from public.products where status = 'pending'),
     'published', (select count(*) from public.products where status = 'published'),
     'paid_orders', (select count(*) from public.orders where status = 'paid'),
+    -- A global marketplace can have multiple currencies; never add them together.
     'revenue_by_currency', coalesce((
       select json_agg(json_build_object('currency', revenue_totals.currency, 'amount', revenue_totals.amount))
       from (
