@@ -461,7 +461,10 @@ set public = false,
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-media', 'product-media', true, 5242880, array['image/png','image/jpeg','image/webp','image/gif'])
-on conflict (id) do nothing;
+on conflict (id) do update
+set public = true,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 create or replace function public.app_storage_product_id(p_name text)
 returns uuid language plpgsql immutable set search_path = public, storage as $$
