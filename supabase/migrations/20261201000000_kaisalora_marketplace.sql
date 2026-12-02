@@ -12,7 +12,11 @@ alter table public.profiles add column if not exists bio text;
 alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'profiles_role_kaisalora_check') then
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'profiles_role_kaisalora_check'
+      and conrelid = 'public.profiles'::regclass
+  ) then
     alter table public.profiles
       add constraint profiles_role_kaisalora_check
       check (role in ('customer', 'creator', 'admin')) not valid;
@@ -50,7 +54,11 @@ alter table public.creators add column if not exists is_verified boolean not nul
 alter table public.creators add column if not exists updated_at timestamptz not null default now();
 
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'products_price_nonnegative_kaisalora') then
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'products_price_nonnegative_kaisalora'
+      and conrelid = 'public.products'::regclass
+  ) then
     alter table public.products
       add constraint products_price_nonnegative_kaisalora
       check (price >= 0) not valid;
@@ -257,13 +265,13 @@ drop function if exists public.app_creator_stats();
 create function public.app_creator_stats()
 returns table (product_id uuid, currency text, sales bigint, revenue numeric)
 language sql stable security definer set search_path = public, auth as $
-  select oi.product_id, p.currency, count(*)::bigint,
+  select oi.product_id, o.currency, count(*)::bigint,
          coalesce(sum(oi.price_at_purchase), 0)
   from public.order_items oi
   join public.orders o on o.id = oi.order_id
   join public.products p on p.id = oi.product_id
   where p.seller_id = auth.uid() and o.status = 'paid'
-  group by oi.product_id, p.currency;
+  group by oi.product_id, o.currency;
 $;
 
 create or replace function public.app_admin_stats()
