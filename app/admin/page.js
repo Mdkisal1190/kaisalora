@@ -14,9 +14,10 @@ export default async function AdminPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const [{ data: creators }, { data: products }, { data: stats }] = await Promise.all([
+  const [{ data: creators }, { data: products }, { data: publishedProducts }, { data: stats }] = await Promise.all([
     supabase.from("creators").select("id,store_name,bio,created_at,application_status").eq("application_status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,seller_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
+    supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
     supabase.rpc("app_admin_stats")
   ]);
 
@@ -42,6 +43,6 @@ export default async function AdminPage() {
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/creator">Creator workspace</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin review</h1><p>Review creator applications and digital products before they are listed publicly.</p></section>
-    <AdminPanel initialCreators={creators || []} initialProducts={reviewProducts} stats={stats || null} />
+    <AdminPanel initialCreators={creators || []} initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} stats={stats || null} />
   </main>;
 }
