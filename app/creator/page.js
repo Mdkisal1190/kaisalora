@@ -14,7 +14,7 @@ export default async function CreatorPage() {
 
   const [{ data: profile }, { data: application }, { data: categories }, { data: products }] = await Promise.all([
     supabase.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle(),
-    supabase.from("creators").select("application_status,store_name").eq("id", user.id).maybeSingle(),
+    supabase.from("creators").select("id,application_status,store_name,bio,website,avatar_url,is_verified").eq("id", user.id).maybeSingle(),
     supabase.from("categories").select("id,name").order("sort_order", { ascending: true }),
     supabase.from("products").select("id,title,status,price,currency,created_at,thumbnail_url").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30)
   ]);
@@ -30,5 +30,7 @@ export default async function CreatorPage() {
     categories={categories || []}
     initialProducts={products || []}
     storeName={application?.store_name || profile?.display_name || "My store"}
+    creatorProfile={application || { store_name: profile?.display_name || "My store", bio: "", website: "", avatar_url: null, is_verified: false }}
+    userId={user.id}
   />;
 }
