@@ -16,7 +16,7 @@ export default async function CreatorPage() {
     supabase.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle(),
     supabase.from("creators").select("application_status,store_name").eq("id", user.id).maybeSingle(),
     supabase.from("categories").select("id,name").order("sort_order", { ascending: true }),
-    supabase.from("products").select("id,title,status,price,currency,created_at").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30)
+    supabase.from("products").select("id,title,status,price,currency,created_at,thumbnail_url").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30)
   ]);
 
   if (!["creator", "admin"].includes(profile?.role || "")) {
