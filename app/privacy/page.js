@@ -26,13 +26,13 @@ export default function PrivacyPage() {
         <nav><Link href="/explore">Explore</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link></nav>
         <Link className="login-button" href="/dashboard">My account</Link>
       </header>
-      <section className="page-heading">
+      <section className="page-intro">
         <p className="eyebrow">KAISALORA POLICIES</p>
         <h1>Privacy Policy</h1>
         <p>How information is used to operate and protect the marketplace.</p>
         <p className="muted">Effective date: 3 December 2026</p>
       </section>
-      <article className="content-panel">
+      <article className="help-topic">
         <p><strong>Plain-language overview:</strong> We use the information needed to run accounts, listings, orders, downloads and support. We do not ask you to share passwords or one-time codes with us.</p>
         {sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
         <p>Questions? Visit <Link href="/contact">Contact</Link> or <Link href="/help">Help & FAQ</Link>.</p>
