@@ -41,9 +41,10 @@ export async function POST(request) {
   if (Number(product.price) <= 0) return jsonError("Use the free claim option for free products.");
   if (product.seller_id === user.id) return jsonError("You cannot purchase your own product.");
 
-  const phone = user.phone || user.user_metadata?.phone;
-  if (!phone || !/^\+?[0-9]{8,15}$/.test(String(phone).replace(/[\s()-]/g, ""))) {
-    return jsonError("A verified customer phone number is required for sandbox checkout.");
+  // Only accept a phone number confirmed by Supabase Auth; metadata alone is untrusted.
+  const phone = user.phone;
+  if (!user.phone_confirmed_at || !phone || !/^\+?[0-9]{8,15}$/.test(String(phone).replace(/[\s()-]/g, ""))) {
+    return jsonError("A phone number verified by your account is required for sandbox checkout.");
   }
 
   const { data: orderId, error: orderError } = await supabase.rpc("app_create_pending_paid_order", {
