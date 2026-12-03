@@ -1,3 +1,5 @@
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 
 const categories = [
   "Templates",
@@ -26,17 +28,31 @@ const features = [
   },
 ];
 
-export default function Home() {
+export const metadata = {
+  title: "KAISALORA — Create. Discover. Sell.",
+  description: "Discover, create and sell digital products with KAISALORA.",
+};
+
+export default async function Home() {
+  let user = null;
+  if (isSupabaseConfigured) {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    user = data?.user || null;
+  }
+
   return (
     <main>
       <header className="site-header">
         <a className="logo" href="/">KAISALORA<span>.</span></a>
         <nav>
-          <a href="#explore">Explore</a>
+          <a href="/explore">Explore</a>
           <a href="#categories">Categories</a>
-          <a href="#sell">Sell on KAISALORA</a>
+          <a href="/sell">Sell on KAISALORA</a>
         </nav>
-        <a className="login-button" href="/login">Sign in</a>
+        <a className="login-button" href={user ? "/dashboard" : "/login"}>
+          {user ? "My account" : "Sign in"}
+        </a>
       </header>
 
       <section className="hero">
@@ -51,8 +67,8 @@ export default function Home() {
           and share what you create with the world.
         </p>
         <div className="hero-actions">
-          <a className="primary-button" href="#explore">Explore marketplace ↗</a>
-          <a className="secondary-button" href="#sell">Start selling</a>
+          <a className="primary-button" href="/explore">Explore marketplace ↗</a>
+          <a className="secondary-button" href="/sell">Start selling</a>
         </div>
         <div className="hero-note">CREATE. DISCOVER. SELL.</div>
       </section>
