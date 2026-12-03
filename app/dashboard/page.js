@@ -32,7 +32,7 @@ export default async function DashboardPage() {
         const productById = new Map((products || []).map(product => [product.id, product]));
         const filesByProduct = new Map();
         for (const file of files || []) {
-          const { data: signed } = await supabase.storage.from("digital-products").createSignedUrl(file.storage_path, 300);
+          const { data: signed } = await supabase.storage.from("digital-products").createSignedUrl(file.storage_path, 300, { download: file.file_name || true });
           const list = filesByProduct.get(file.product_id) || [];
           list.push({ ...file, signedUrl: signed?.signedUrl || null });
           filesByProduct.set(file.product_id, list);
@@ -61,7 +61,7 @@ export default async function DashboardPage() {
         <div><strong>Order {order.id.slice(0,8).toUpperCase()}</strong><span>{new Date(order.created_at).toLocaleDateString("en-US")}</span></div>
         <div className="order-total">{order.currency || "USD"} {order.total_amount}</div>
         <span className="order-status">{order.status}</span>
-        {paidOrderIds.has(order.id) && order.products.length > 0 && <div className="order-downloads">{order.products.map(item=><div className="download-product" key={item.id}><strong>{item.product?.title || "Digital product"}</strong>{item.files.length ? item.files.map(file=><div className="download-file" key={file.id}>{file.signedUrl ? <a className="download-link" href={file.signedUrl} target="_blank" rel="noreferrer">Download {file.file_name || "file"}</a> : <span className="muted">Download link temporarily unavailable</span>}<span className="field-hint">{Math.ceil((file.file_size || 0) / 1024)} KB · secure link expires in 5 minutes</span></div>) : <span className="muted">No download file is attached yet.</span>}</div>)}</div>}
+        {paidOrderIds.has(order.id) && order.products.length > 0 && <div className="order-downloads">{order.products.map(item=><div className="download-product" key={item.id}><strong>{item.product?.title || "Digital product"}</strong>{item.files.length ? item.files.map(file=><div className="download-file" key={file.id}>{file.signedUrl ? <a className="download-link" href={file.signedUrl}>Download {file.file_name || "file"}</a> : <span className="muted">Download link temporarily unavailable</span>}<span className="field-hint">{Math.ceil((file.file_size || 0) / 1024)} KB · secure link expires in 5 minutes</span></div>) : <span className="muted">No download file is attached yet.</span>}</div>)}</div>}
       </article>)}</div>}
     </section>
   </main>;
