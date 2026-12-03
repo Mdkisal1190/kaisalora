@@ -33,6 +33,8 @@ This migration has been applied to the connected Supabase project. The verified-
 - `POST /api/payments/sslcommerz/ipn`: implemented as a sandbox-only route; validates directly with the provider API, checks transaction ID, amount, currency and risk level, then records the notification and marks the order paid through the service-role-only RPC.
 - Return, cancel and fail handlers: implemented as display-only handlers; they never mark an order paid.
 
+- Provider callback URLs are pinned to the canonical production origin `https://kaisalora.mdayas9269.workers.dev`; they are not derived from the incoming request Host header.
+
 The create/IPN routes are not operational until sandbox credentials and the server-only Supabase service-role secret are configured. Paid checkout remains disabled in the product UI.
 
 ## Security and release checklist
