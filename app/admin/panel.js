@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialCreators, initialProducts, stats }) {
+export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, stats }) {
   const [creators, setCreators] = useState(initialCreators);
   const [products, setProducts] = useState(initialProducts);
+  const [publishedProducts, setPublishedProducts] = useState(initialPublishedProducts);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
 
@@ -37,6 +38,21 @@ export default function AdminPanel({ initialCreators, initialProducts, stats }) 
     } finally { setBusyId(""); }
   }
 
+  async function takeOffline(id) {
+    setBusyId(id); setMessage("");
+    try {
+      const { error } = await createClient().from("products")
+        .update({ status: "draft", published_at: null })
+        .eq("id", id)
+        .eq("status", "published");
+      if (error) throw error;
+      setPublishedProducts(rows => rows.filter(row => row.id !== id));
+      setMessage("Product taken offline. It is no longer visible in Explore.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not take product offline.");
+    } finally { setBusyId(""); }
+  }
+
   return <section className="admin-content">
     {message && <p className="form-message" role="status">{message}</p>}
     {stats && <div className="admin-stats">{[["Users",stats.users],["Creators",stats.creators],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
@@ -45,6 +61,9 @@ export default function AdminPanel({ initialCreators, initialProducts, stats }) 
     </section>
     <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT MODERATION</div><h2>Products to review</h2></div><span className="muted">{products.length} pending</span></div>
       {!products.length ? <div className="empty-state"><h3>No pending products</h3><p>Creator uploads will appear here before public listing.</p></div> : <div className="admin-review-list">{products.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong>{row.file_name && <span className="field-hint">File: {row.file_name} · {Math.ceil((row.file_size || 0) / 1024)} KB</span>}{row.file_url && <a className="secondary-button admin-file-link" href={row.file_url} target="_blank" rel="noreferrer">Review private file</a>}<span className="field-hint">Seller: {row.seller_id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"published")}>{busyId===row.id?"Saving…":"Publish"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"rejected")}>Reject</button></div></article>)}</div>}
+    </section>
+    <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">LIVE CATALOGUE</div><h2>Published products</h2></div><span className="muted">{publishedProducts.length} shown</span></div>
+      {!publishedProducts.length ? <div className="empty-state"><h3>No published products</h3><p>Approved products will appear here.</p></div> : <div className="admin-review-list">{publishedProducts.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong></div><div className="admin-actions"><button className="secondary-button" disabled={!!busyId} onClick={()=>takeOffline(row.id)}>{busyId===row.id?"Saving…":"Take offline"}</button></div></article>)}</div>}
     </section>
   </section>;
 }
