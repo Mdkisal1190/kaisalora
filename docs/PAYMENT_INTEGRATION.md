@@ -27,11 +27,11 @@ Migration `20261203000200_verified_payment_foundation.sql` adds:
 
 This migration has been applied to the connected Supabase project. The verified-payment function is restricted to `service_role`; the webhook ledger has RLS enabled and no public policies.
 
-## Required backend endpoints (not implemented yet)
+## Backend endpoint implementation status
 
 - `POST /api/payments/sslcommerz/create`: implemented as a sandbox-only route; requires an authenticated buyer, reads the published product price from Supabase, and creates a pending order through restricted database RPCs.
 - `POST /api/payments/sslcommerz/ipn`: implemented as a sandbox-only route; validates directly with the provider API, checks transaction ID, amount, currency and risk level, then records the notification and marks the order paid through the service-role-only RPC.
-- Return, cancel and fail handlers: pending implementation; they must remain display-only and never mark an order paid.
+- Return, cancel and fail handlers: implemented as display-only handlers; they never mark an order paid.
 
 The create/IPN routes are not operational until sandbox credentials and the server-only Supabase service-role secret are configured. Paid checkout remains disabled in the product UI.
 
