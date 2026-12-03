@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import ExploreBrowser from "./explore-browser";
 
-export const metadata = { title: "Explore digital products | KAISALORA" };
+export const metadata = {
+  title: "Explore digital products | KAISALORA",
+  description: "Discover useful digital templates, guides and creative resources on KAISALORA."
+};
 
 export default async function ExplorePage() {
   let products = [];
@@ -16,7 +20,7 @@ export default async function ExplorePage() {
         .select("id,title,description,price,currency,thumbnail_url")
         .eq("status", "published")
         .order("created_at", { ascending: false })
-        .limit(24)
+        .limit(60)
     ]);
     signedIn = Boolean(user);
     if (error) unavailable = true;
@@ -24,12 +28,32 @@ export default async function ExplorePage() {
   } else unavailable = true;
 
   return (
-    <main className="page-shell">
-      <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/">Home</Link><Link href="/sell">Sell</Link></nav><Link className="login-button" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "My account" : "Sign in"}</Link></header>
-      <section className="page-intro"><div className="eyebrow">DISCOVER SOMETHING USEFUL</div><h1>Explore digital products</h1><p>Find templates, guides, design resources and tools for your next idea.</p></section>
-      {unavailable ? <section className="empty-state"><h2>Marketplace is being prepared</h2><p>Product browsing will appear here when the marketplace database is connected.</p></section> :
-        products.length === 0 ? <section className="empty-state"><h2>New ideas are coming</h2><p>No published products yet. Check back soon.</p><Link className="primary-button" href="/sell">Become a creator</Link></section> :
-        <section className="product-grid">{products.map(product=><Link className="product-card" href={`/product/${product.id}`} key={product.id}><div className="product-card-media">{product.thumbnail_url ? <img src={product.thumbnail_url} alt={product.title + " cover"} loading="lazy" /> : <div className="product-art"><span>K.</span><small>KAISALORA DIGITAL PRODUCT</small></div>}</div><div className="product-card-copy"><span className="product-card-kicker">DIGITAL DOWNLOAD</span><h2>{product.title}</h2><p>{product.description || "A digital resource from the KAISALORA marketplace."}</p><strong>{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</strong></div></Link>)}</section>}
+    <main className="page-shell explore-page">
+      <header className="site-header explore-header">
+        <Link className="logo" href="/">KAISALORA<span>.</span></Link>
+        <nav><Link href="/">Home</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
+        <Link className="login-button" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "My account" : "Sign in"}</Link>
+      </header>
+
+      <section className="explore-hero">
+        <div className="eyebrow">THE KAISALORA MARKETPLACE</div>
+        <h1>Find your next <span>great idea.</span></h1>
+        <p>Discover practical digital products made to help you learn, create and grow.</p>
+        <div className="explore-hero-note"><span>CURATED DIGITAL RESOURCES</span><i /> <span>INSTANT ACCESS TO FREE ITEMS</span></div>
+        <div className="explore-hero-orb" />
+      </section>
+
+      {unavailable ? (
+        <section className="empty-state"><h2>Marketplace is being prepared</h2><p>Product browsing will appear here when the marketplace database is connected.</p></section>
+      ) : products.length === 0 ? (
+        <section className="empty-state"><h2>New ideas are coming</h2><p>No published products yet. Check back soon.</p><Link className="primary-button" href="/sell">Become a creator</Link></section>
+      ) : (
+        <div className="explore-catalogue">
+          <ExploreBrowser products={products} />
+        </div>
+      )}
+
+      <footer className="explore-footer"><Link className="logo" href="/">KAISALORA<span>.</span></Link><span>Create. Discover. Sell.</span><Link href="/sell">Start selling</Link></footer>
     </main>
   );
 }
