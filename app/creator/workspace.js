@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import CreatorProfileEditor from "./profile-editor";
 import { createClient } from "@/lib/supabase/client";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -34,7 +35,7 @@ function makeSlug(value) {
   return base + "-" + crypto.randomUUID().slice(0, 8);
 }
 
-export default function CreatorWorkspace({ categories, initialProducts, storeName }) {
+export default function CreatorWorkspace({ categories, initialProducts, storeName, creatorProfile, userId }) {
   const [products, setProducts] = useState(initialProducts);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -150,7 +151,7 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
   return <main className="page-shell creator-page">
     <header className="site-header creator-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-      <nav><Link href="/explore">Explore</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav>
+      <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href={`/creators/${userId}`}>Public profile</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav>
       <span className="creator-store-name">{storeName}</span>
     </header>
 
@@ -174,6 +175,8 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
       <div><b>02</b><span><strong>Upload</strong><small>Cover image and product file</small></span></div>
       <div><b>03</b><span><strong>Get reviewed</strong><small>Approved products go public</small></span></div>
     </section>
+
+    <CreatorProfileEditor initialProfile={creatorProfile} userId={userId} />
 
     <section className="creator-layout creator-layout-premium">
       <form className="creator-form creator-form-premium" onSubmit={submit}>
