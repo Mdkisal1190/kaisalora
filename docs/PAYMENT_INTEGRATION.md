@@ -25,14 +25,15 @@ Migration `20261203000200_verified_payment_foundation.sql` adds:
 - a private webhook-event ledger with provider event de-duplication;
 - a service-role-only RPC that checks the pending order, exact amount and currency, and supports safe retries for the same verified transaction.
 
-This migration is committed but is **not applied to Supabase** yet. Apply it only as part of the backend integration and after checking the current production schema.
+This migration has been applied to the connected Supabase project. The verified-payment function is restricted to `service_role`; the webhook ledger has RLS enabled and no public policies.
 
 ## Required backend endpoints (not implemented yet)
 
-- `POST /api/payments/sslcommerz/create`: authenticated user only; read product from database; create pending order; request hosted checkout session.
-- `POST /api/payments/sslcommerz/ipn`: accept provider notification; validate directly with the official provider API; de-duplicate event; mark order paid only after validation.
-- `GET /api/payments/sslcommerz/return`: show payment result by reading order status from the server; never trust query parameters as proof of payment.
-- `GET /api/payments/sslcommerz/cancel` and `/fail`: show a neutral status; do not grant downloads.
+- `POST /api/payments/sslcommerz/create`: implemented as a sandbox-only route; requires an authenticated buyer, reads the published product price from Supabase, and creates a pending order through restricted database RPCs.
+- `POST /api/payments/sslcommerz/ipn`: implemented as a sandbox-only route; validates directly with the provider API, checks transaction ID, amount, currency and risk level, then records the notification and marks the order paid through the service-role-only RPC.
+- Return, cancel and fail handlers: pending implementation; they must remain display-only and never mark an order paid.
+
+The create/IPN routes are not operational until sandbox credentials and the server-only Supabase service-role secret are configured. Paid checkout remains disabled in the product UI.
 
 ## Security and release checklist
 
