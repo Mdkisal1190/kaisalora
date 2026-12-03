@@ -35,7 +35,9 @@ export async function POST(request) {
   }
 
   const status = String(validation?.status || "").toUpperCase();
-  if (!["VALID", "VALIDATED"].includes(status)
+  if (validation?.APIConnect !== "DONE"
+      || String(validation?.val_id || "") !== valId
+      || !["VALID", "VALIDATED"].includes(status)
       || String(validation?.tran_id || "") !== receivedTranId
       || String(validation?.risk_level || "1") !== "0") {
     return NextResponse.json({ error: "Transaction did not pass validation." }, { status: 400 });
