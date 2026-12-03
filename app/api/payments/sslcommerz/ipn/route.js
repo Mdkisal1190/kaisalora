@@ -71,9 +71,20 @@ export async function POST(request) {
     processing_status: "received",
   });
   if (eventError) {
-    // A duplicate notification is safe only if the matching order is already paid.
-    if (order.status === "paid") return NextResponse.json({ received: true, duplicate: true });
-    return NextResponse.json({ error: "Notification already received or could not be recorded." }, { status: 409 });
+    // Retry a previously recorded but unfinished event; the database payment RPC is idempotent.
+    const { data: priorEvent, error: priorEventError } = await admin
+      .from("payment_webhook_events")
+      .select("id,processing_status")
+      .eq("provider", "sslcommerz")
+      .eq("provider_event_id", valId)
+      .maybeSingle();
+    if (priorEventError || !priorEvent) {
+      if (order.status === "paid") return NextResponse.json({ received: true, duplicate: true });
+      return NextResponse.json({ error: "Notification could not be recorded." }, { status: 500 });
+    }
+    if (order.status === "paid" && priorEvent.processing_status === "processed") {
+      return NextResponse.json({ received: true, duplicate: true });
+    }
   }
 
   const { data: markedPaid, error: markError } = await admin.rpc("app_mark_order_paid_from_verified_gateway", {
