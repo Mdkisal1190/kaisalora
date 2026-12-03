@@ -1,12 +1,12 @@
 export const metadata = {
   title: "Contact — KAISALORA",
-  description: "Get help with your KAISALORA account, downloads and creator listings.",
+  description: "Contact KAISALORA support about accounts, downloads and creator listings.",
 };
 
 const topics = [
   {
     title: "Downloads and purchases",
-    detail: "Open My account and check My purchases & downloads. If a download link has expired, request a fresh link from the relevant item.",
+    detail: "Open My account and check My purchases & downloads. Keep your order reference and product name ready if you contact support.",
     href: "/dashboard",
     action: "Open my account",
   },
@@ -24,6 +24,14 @@ const topics = [
   },
 ];
 
+const whatsappUrl =
+  "https://wa.me/8801581764434?text=" +
+  encodeURIComponent("Hello KAISALORA Support, I need help with: ");
+
+const emailUrl =
+  "mailto:mdayas9269@gmail.com?subject=" +
+  encodeURIComponent("KAISALORA Support Request");
+
 export default function ContactPage() {
   return (
     <main className="page-shell">
@@ -35,15 +43,28 @@ export default function ContactPage() {
 
       <section className="page-heading">
         <div className="eyebrow">KAISALORA SUPPORT</div>
-        <h1>How can we help?</h1>
-        <p>Find the right place to get help with your account, downloads or creator listings.</p>
+        <h1>Talk to our support team.</h1>
+        <p>Choose WhatsApp for a direct chat or email for a written support request.</p>
       </section>
 
-      <section className="content-panel" aria-label="Support topics">
-        <div className="help-notice">
-          <strong>Support contact channel</strong>
-          <p>Direct email and contact-form support are not available yet. We do not want to show you a form that cannot send your message. In the meantime, use the support paths below.</p>
+      <section className="content-panel" aria-label="Contact KAISALORA support">
+        <div className="help-topic">
+          <div className="help-questions">
+            <article className="help-question">
+              <h2>WhatsApp support</h2>
+              <p>Start a WhatsApp conversation with KAISALORA support. A message will be prepared for you to review and send.</p>
+              <a className="text-link" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a>
+              <p><strong>01581-764434</strong></p>
+            </article>
+            <article className="help-question">
+              <h2>Email support</h2>
+              <p>Send us details about your account, purchase or creator listing by email.</p>
+              <a className="text-link" href={emailUrl}>Email KAISALORA ↗</a>
+              <p><strong>mdayas9269@gmail.com</strong></p>
+            </article>
+          </div>
         </div>
+
         <div className="help-topic">
           <div className="help-questions">
             {topics.map((topic) => (
@@ -55,9 +76,10 @@ export default function ContactPage() {
             ))}
           </div>
         </div>
+
         <div className="help-notice">
           <strong>Keep your account safe</strong>
-          <p>Never share your password, one-time code or payment credentials when asking for help. For an order issue, keep the product name and order reference handy.</p>
+          <p>Never share your password, one-time code or full payment credentials. KAISALORA support will not ask you to send these. For an order issue, include only the product name and order reference.</p>
         </div>
       </section>
 
