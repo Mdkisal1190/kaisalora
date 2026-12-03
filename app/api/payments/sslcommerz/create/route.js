@@ -74,7 +74,9 @@ export async function POST(request) {
     return jsonError("Could not prepare the payment reference.", 500);
   }
 
-  const origin = new URL(request.url).origin;
+  // Never derive provider callback URLs from the incoming Host header.
+  // Keep callbacks pinned to the canonical production Worker domain.
+  const origin = "https://kaisalora.mdayas9269.workers.dev";
   const form = new URLSearchParams({
     store_id: storeId,
     store_passwd: storePassword,
