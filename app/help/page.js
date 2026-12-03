@@ -37,7 +37,7 @@ export default function HelpPage() {
     <main className="page-shell">
       <header className="site-header">
         <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <nav><a href="/explore">Explore</a><a href="/sell">Sell</a></nav>
+        <nav><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/contact">Contact</a></nav>
         <a className="login-button" href="/dashboard">My account</a>
       </header>
 
@@ -71,7 +71,7 @@ export default function HelpPage() {
       <footer className="home-footer">
         <a className="logo" href="/">KAISALORA<span>.</span></a>
         <p>Create. Discover. Sell.</p>
-        <div><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/help">Help</a></div>
+        <div><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/contact">Contact</a></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>
