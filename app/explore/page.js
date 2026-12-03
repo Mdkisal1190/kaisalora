@@ -31,7 +31,7 @@ export default async function ExplorePage() {
     <main className="page-shell explore-page">
       <header className="site-header explore-header">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-        <nav><Link href="/">Home</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
+        <nav><Link href="/">Home</Link><Link href="/creators">Creators</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
         <Link className="login-button" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "My account" : "Sign in"}</Link>
       </header>
 
