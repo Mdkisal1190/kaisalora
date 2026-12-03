@@ -140,25 +140,79 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
     }
   }
 
-  return <main className="page-shell">
-    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav><span className="creator-store-name">{storeName}</span></header>
-    <section className="page-intro"><div className="eyebrow">CREATOR WORKSPACE</div><h1>Your digital store</h1><p>Upload a product file, add an optional cover image, set its price and submit it for review. Products are public only after admin approval.</p></section>
-    <section className="creator-layout">
-      <form className="creator-form" onSubmit={submit}>
-        <h2>Upload a product</h2>
+  const publishedCount = products.filter(item => item.status === "published").length;
+  const pendingCount = products.filter(item => item.status === "pending").length;
+  function readableSize(bytes) {
+    if (!Number.isFinite(bytes)) return "";
+    return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  return <main className="page-shell creator-page">
+    <header className="site-header creator-header">
+      <Link className="logo" href="/">KAISALORA<span>.</span></Link>
+      <nav><Link href="/explore">Explore</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav>
+      <span className="creator-store-name">{storeName}</span>
+    </header>
+
+    <section className="creator-intro">
+      <div>
+        <div className="eyebrow">CREATOR WORKSPACE</div>
+        <h1>Your digital store<span>.</span></h1>
+        <p>Publish useful digital products. Add a clear cover, upload the customer file, and send it to admin review.</p>
+      </div>
+      <div className="creator-intro-note"><span className="creator-live-dot"></span> YOUR STORE, YOUR WORK</div>
+    </section>
+
+    <section className="creator-overview" aria-label="Store overview">
+      <article><span>ALL PRODUCTS</span><strong>{products.length}</strong><small>In your catalogue</small></article>
+      <article><span>PUBLISHED</span><strong>{publishedCount}</strong><small>Visible in Explore</small></article>
+      <article><span>UNDER REVIEW</span><strong>{pendingCount}</strong><small>Waiting for admin approval</small></article>
+    </section>
+
+    <section className="creator-guide">
+      <div><b>01</b><span><strong>Prepare</strong><small>Title, category and price</small></span></div>
+      <div><b>02</b><span><strong>Upload</strong><small>Cover image and product file</small></span></div>
+      <div><b>03</b><span><strong>Get reviewed</strong><small>Approved products go public</small></span></div>
+    </section>
+
+    <section className="creator-layout creator-layout-premium">
+      <form className="creator-form creator-form-premium" onSubmit={submit}>
+        <div className="creator-form-heading"><div><div className="eyebrow">NEW LISTING</div><h2>Upload a product</h2><p>Give customers a clear idea of what they will receive.</p></div><span className="creator-step-tag">STEP 01</span></div>
         <label>Product title<input value={title} onChange={e=>setTitle(e.target.value)} required minLength={3} maxLength={120} placeholder="Example: Small Business Tracker" /></label>
         <label>Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} required>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
         <div className="creator-price-row"><label>Price<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} required /></label><label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD</option><option value="BDT">BDT</option></select></label></div>
-        <label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} placeholder="Explain what the customer receives." /></label>
-        <label>Product cover image (optional)<input id="creator-cover-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>chooseCover(e.target.files?.[0] || null)} /><span className="field-hint">JPG, PNG or WEBP · Maximum 5 MB. Appears on Explore and the product page.</span></label>
-        {coverPreview && <div className="cover-preview-wrap"><img className="cover-preview" src={coverPreview} alt="Selected product cover preview" /><button type="button" className="text-button" onClick={()=>{chooseCover(null);const el=document.getElementById("creator-cover-file");if(el)el.value="";}}>Remove cover</button></div>}
-        <label>Digital product file<input id="creator-product-file" type="file" accept=".pdf,.zip,.csv,.txt,.xlsx,.docx,.pptx,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.gif" required onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="field-hint">Maximum 50 MB. PDF, ZIP, spreadsheet, document and image files. Files stay private until a customer is eligible to download.</span></label>
-        <button className="primary-button auth-submit" disabled={busy}>{busy ? "Uploading securely…" : "Upload and submit for review"}</button>
+        <label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} placeholder="Explain what is included, who it helps and how customers can use it." /></label>
+
+        <div className="creator-upload-block">
+          <div className="creator-upload-heading"><span className="creator-upload-icon">01</span><span><strong>Product cover image</strong><small>Optional · JPG, PNG or WEBP · Up to 5 MB</small></span></div>
+          <label className="creator-file-picker">Choose cover image<input id="creator-cover-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>chooseCover(e.target.files?.[0] || null)} /></label>
+          {coverPreview ? <div className="cover-preview-wrap"><img className="cover-preview" src={coverPreview} alt="Selected product cover preview" /><div className="creator-selected-file"><span>{cover?.name}</span><small>{cover ? readableSize(cover.size) : ""}</small></div><button type="button" className="text-button" onClick={()=>{chooseCover(null);const el=document.getElementById("creator-cover-file");if(el)el.value="";}}>Remove cover</button></div> : <p className="creator-upload-hint">A good cover helps customers understand your product before opening its page.</p>}
+        </div>
+
+        <div className="creator-upload-block">
+          <div className="creator-upload-heading"><span className="creator-upload-icon">02</span><span><strong>Digital product file</strong><small>Required · Maximum 50 MB</small></span></div>
+          <label className="creator-file-picker">Choose product file<input id="creator-product-file" type="file" accept=".pdf,.zip,.csv,.txt,.xlsx,.docx,.pptx,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.gif" required onChange={e=>setFile(e.target.files?.[0] || null)} /></label>
+          {file ? <div className="creator-selected-file creator-selected-file-box"><span>{file.name}</span><small>{readableSize(file.size)}</small></div> : <p className="creator-upload-hint">PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint and image files. Your original file stays private.</p>}
+        </div>
+
+        <button className="primary-button auth-submit creator-submit" disabled={busy}>{busy ? "Uploading securely…" : "Upload product for review"}</button>
         {message && <p className="form-message" role="status">{message}</p>}
+        <p className="creator-security-note">Secure upload · Private customer files · Admin approval before publishing</p>
       </form>
-      <section className="creator-products"><div className="section-heading"><div><div className="eyebrow">YOUR CATALOGUE</div><h2>Your products</h2></div><span className="muted">{products.length} items</span></div>
-        {!products.length ? <div className="empty-state"><h3>No products yet</h3><p>Your uploaded products will appear here.</p></div> : <div className="creator-product-list">{products.map(product=><article className="creator-product-row" key={product.id}><div className="creator-product-info">{product.thumbnail_url ? <img className="creator-product-thumb" src={product.thumbnail_url} alt="" /> : <div className="creator-product-thumb creator-product-thumb-empty">K.</div>}<div><strong>{product.title}</strong><span>{product.currency || "USD"} {product.price} · {new Date(product.created_at).toLocaleDateString()}</span><label className="cover-change-label">Add/change cover<input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverBusy===product.id} onChange={e=>changeExistingCover(product,e.target.files?.[0])}/></label></div></div><span className={"status-pill status-" + product.status}>{coverBusy===product.id ? "uploading" : product.status}</span></article>)}</div>}
+
+      <section className="creator-products creator-products-premium">
+        <div className="creator-products-heading"><div><div className="eyebrow">YOUR CATALOGUE</div><h2>Your products</h2><p>Manage covers and check each product's review status.</p></div><span className="creator-count">{products.length} items</span></div>
+        {!products.length ? <div className="empty-state creator-empty"><h3>Your store starts here</h3><p>Your submitted products will appear in this space.</p></div> : <div className="creator-product-list">{products.map(product=><article className="creator-product-row creator-product-card" key={product.id}>
+          <div className="creator-product-info">{product.thumbnail_url ? <img className="creator-product-thumb" src={product.thumbnail_url} alt="" /> : <div className="creator-product-thumb creator-product-thumb-empty">K.</div>}
+            <div className="creator-product-details"><strong>{product.title}</strong><span>{product.currency || "USD"} {product.price} · {new Date(product.created_at).toLocaleDateString()}</span>
+              <label className="cover-change-label">Add or change cover<input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverBusy===product.id} onChange={e=>{changeExistingCover(product,e.target.files?.[0]);e.target.value="";}}/></label>
+            </div>
+          </div>
+          <span className={"status-pill status-" + product.status}>{coverBusy===product.id ? "uploading" : product.status}</span>
+        </article>)}</div>}
+        <div className="creator-review-reminder"><strong>What happens next?</strong><p>New uploads and cover changes may need admin approval. Once approved, your product can appear in the public Explore marketplace.</p><Link href="/explore">View public marketplace ↗</Link></div>
       </section>
     </section>
+    <footer className="creator-footer"><strong>KAISALORA.</strong><span>Create. Discover. Sell.</span><Link href="/">Back to home</Link></footer>
   </main>;
 }
