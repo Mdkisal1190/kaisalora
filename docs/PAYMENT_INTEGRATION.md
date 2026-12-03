@@ -1,0 +1,50 @@
+# KAISALORA payment integration blueprint
+
+## Current state
+
+Paid checkout remains disabled. This repository does not contain gateway credentials, merchant approval, or a live payment endpoint. Do not collect money until a merchant account is approved and the full server-side flow has been tested.
+
+## Intended first gateway
+
+SSLCommerz is the first Bangladesh gateway candidate, subject to current merchant eligibility, contract terms, supported business model, settlement rules, and fees. Do not assume marketplace split settlement or automatic creator payouts are supported.
+
+## Required server flow
+
+1. A signed-in customer asks to buy a published paid product.
+2. The server reads the product price and currency from Supabase; it never trusts a browser-supplied amount.
+3. The server creates a pending order and its order item, then creates a hosted checkout session with the provider.
+4. The browser is redirected to the provider's hosted checkout. A success/return URL is only a user-experience signal; it must never mark an order paid.
+5. The provider sends a server-to-server notification (IPN/webhook), or the server independently validates the transaction using the provider's official validation API.
+6. The server verifies successful status, transaction reference, order mapping, exact amount and currency. It then calls `app_mark_order_paid_from_verified_gateway` using the Supabase service-role client.
+7. Only a verified `paid` order grants download access. Existing RLS and private storage checks remain the access-control boundary.
+
+## Database foundation
+
+Migration `20261203000200_verified_payment_foundation.sql` adds:
+- a unique provider + transaction-reference index to prevent one gateway transaction being attached to multiple orders;
+- a private webhook-event ledger with provider event de-duplication;
+- a service-role-only RPC that checks the pending order, exact amount and currency, and supports safe retries for the same verified transaction.
+
+This migration is committed but is **not applied to Supabase** yet. Apply it only as part of the backend integration and after checking the current production schema.
+
+## Required backend endpoints (not implemented yet)
+
+- `POST /api/payments/sslcommerz/create`: authenticated user only; read product from database; create pending order; request hosted checkout session.
+- `POST /api/payments/sslcommerz/ipn`: accept provider notification; validate directly with the official provider API; de-duplicate event; mark order paid only after validation.
+- `GET /api/payments/sslcommerz/return`: show payment result by reading order status from the server; never trust query parameters as proof of payment.
+- `GET /api/payments/sslcommerz/cancel` and `/fail`: show a neutral status; do not grant downloads.
+
+## Security and release checklist
+
+- Keep merchant secrets and Supabase service-role key in Cloudflare encrypted secrets, never in browser code, GitHub source, screenshots, or chat.
+- Never use a browser-provided amount, currency, product owner, order status, or transaction status as authoritative.
+- Validate provider status, transaction ID, amount, currency, and the matching pending order server-side.
+- Make IPN processing idempotent; safely handle duplicate and out-of-order notifications.
+- Keep downloads unavailable until the order is paid in the database.
+- Test success, failure, cancellation, tampered amount, wrong currency, duplicate notification, invalid signature/validation, and delayed notification in the provider sandbox.
+- Confirm merchant approval, settlement, refund/dispute handling, and whether creator payouts are supported before enabling production checkout.
+- Keep paid checkout visibly disabled until all checks pass.
+
+## Official provider reference
+
+SSLCommerz developer documentation: https://developer.sslcommerz.com/doc/v4/
