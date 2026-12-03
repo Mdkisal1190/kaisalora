@@ -1,0 +1,79 @@
+export const metadata = {
+  title: "Help & FAQ — KAISALORA",
+  description: "Find answers about discovering, downloading and selling digital products on KAISALORA.",
+};
+
+const topics = [
+  {
+    title: "Using the marketplace",
+    items: [
+      ["How do I find a product?", "Open Explore, browse the available products, or use the search box. You can sort products by newest or by price."],
+      ["What am I buying?", "KAISALORA lists digital products such as templates, guides and other downloadable resources. No physical item is shipped."],
+    ],
+  },
+  {
+    title: "Purchases and downloads",
+    items: [
+      ["Can I pay online right now?", "Paid checkout is not enabled yet. Product pages show a notice when online payment is unavailable. You will not be charged through those pages."],
+      ["How do free downloads work?", "Sign in, open an eligible free product and use its free-claim option. After a successful claim, the item appears in My account under purchases and downloads."],
+      ["Where can I find my files?", "Sign in and open My account. Your eligible purchases and free claims appear under My purchases & downloads. Use the download link shown there."],
+      ["Why does a download link expire?", "Download links are temporary for security. If a link expires, return to My account and request the download again from the relevant purchase."],
+      ["Can I download a paid product?", "Only after paid checkout is launched and the order is confirmed as paid. Do not treat a pending or failed payment as a completed purchase."],
+    ],
+  },
+  {
+    title: "Creators and listings",
+    items: [
+      ["How do I submit a product?", "Open Start selling, sign in, then use the Creator Workspace to enter the product details, choose a category and currency, and upload the customer file. A cover image is optional."],
+      ["What files can I upload?", "The current upload form accepts PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint and image files. The product file limit is 50 MB; an optional cover image can be up to 5 MB."],
+      ["When will my product appear in Explore?", "New listings and some changes go to admin review. Only approved and published products appear in the public marketplace."],
+      ["Can I edit a published product?", "Use your Creator Workspace to manage your catalogue and available cover options. Changes may require admin approval before appearing publicly."],
+    ],
+  },
+];
+
+export default function HelpPage() {
+  return (
+    <main className="page-shell">
+      <header className="site-header">
+        <a className="logo" href="/">KAISALORA<span>.</span></a>
+        <nav><a href="/explore">Explore</a><a href="/sell">Sell</a></nav>
+        <a className="login-button" href="/dashboard">My account</a>
+      </header>
+
+      <section className="page-heading">
+        <div className="eyebrow">KAISALORA SUPPORT</div>
+        <h1>Help &amp; frequently asked questions.</h1>
+        <p>Clear answers about discovering products, accessing downloads and sharing your own work.</p>
+      </section>
+
+      <section className="content-panel" aria-label="Help topics">
+        <div className="help-notice">
+          <strong>Payment status</strong>
+          <p>Paid online checkout is currently unavailable. You will not be charged on product pages while this notice is shown.</p>
+        </div>
+        {topics.map((topic, index) => (
+          <section className="help-topic" key={topic.title}>
+            <div className="eyebrow">0{index + 1}</div>
+            <h2>{topic.title}</h2>
+            <div className="help-questions">
+              {topic.items.map(([question, answer]) => (
+                <details className="help-question" key={question}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </section>
+
+      <footer className="home-footer">
+        <a className="logo" href="/">KAISALORA<span>.</span></a>
+        <p>Create. Discover. Sell.</p>
+        <div><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/help">Help</a></div>
+        <small>© 2026 KAISALORA. All rights reserved.</small>
+      </footer>
+    </main>
+  );
+}
