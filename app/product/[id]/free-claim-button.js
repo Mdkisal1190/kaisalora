@@ -27,7 +27,7 @@ export default function FreeClaimButton({ productId }) {
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not add this product. Please try again.");
+      setMessage(error?.message || (error instanceof Error ? error.message : "Could not add this product. Please try again."));
     } finally {
       setBusy(false);
     }
