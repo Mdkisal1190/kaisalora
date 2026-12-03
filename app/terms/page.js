@@ -27,13 +27,13 @@ export default function TermsPage() {
         <nav><Link href="/explore">Explore</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link></nav>
         <Link className="login-button" href="/dashboard">My account</Link>
       </header>
-      <section className="page-heading">
+      <section className="page-intro">
         <p className="eyebrow">KAISALORA POLICIES</p>
         <h1>Terms of Service</h1>
         <p>Basic rules for accounts, digital products and marketplace use.</p>
         <p className="muted">Effective date: 3 December 2026</p>
       </section>
-      <article className="content-panel">
+      <article className="help-topic">
         <p><strong>Please read these terms carefully.</strong> They are a starter policy for the current marketplace and should be reviewed by a qualified Bangladesh lawyer before commercial launch.</p>
         {sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
         <p>Questions? Visit <Link href="/contact">Contact</Link> or <Link href="/help">Help & FAQ</Link>.</p>
