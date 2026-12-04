@@ -79,10 +79,10 @@ export default function ManualPayment({ productId, amount, currency, bkashNumber
         <p>Complete the payment using the payment method supported by this business account. Keep your transaction ID.</p>
       </div>
       <form onSubmit={submitTransaction}>
-        <label className="field-label" htmlFor="bkash-transaction-id">bKash Transaction ID</label>
+        <label className="manual-payment-label" htmlFor="bkash-transaction-id">bKash Transaction ID</label>
         <input
           id="bkash-transaction-id"
-          className="text-input"
+          className="manual-payment-input"
           value={transactionId}
           onChange={event => setTransactionId(event.target.value)}
           placeholder="Enter transaction ID"
