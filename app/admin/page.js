@@ -18,7 +18,7 @@ export default async function AdminPage() {
     supabase.from("products").select("id,title,description,price,currency,seller_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
     supabase.rpc("app_admin_stats"),
-    supabase.from("site_settings").select("announcement_text,hero_title,hero_description,tagline,support_email,whatsapp_number").eq("id", 1).maybeSingle()
+    supabase.from("site_settings").select("announcement_text,hero_title,hero_description,tagline,support_email,whatsapp_number,site_name,logo_url,primary_color,accent_color,default_currency,bkash_number,nagad_number,payment_instructions,ads_enabled,ads_provider,ads_publisher_id,ads_header_slot,ads_home_slot,ads_product_slot,footer_text").eq("id", 1).maybeSingle()
   ]);
 
   const { data: manualPayments } = await supabase.from("manual_payment_submissions")
