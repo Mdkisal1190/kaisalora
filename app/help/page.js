@@ -33,7 +33,7 @@ export default async function HelpPage() {
     const { data } = await supabase.from("site_settings").select("support_email,whatsapp_number").eq("id", 1).maybeSingle();
     settings = data || null;
   }
-  const whatsappDigits = (settings?.whatsapp_number || "").replace(/\\D/g, "");
+  const whatsappDigits = (settings?.whatsapp_number || "").replace(/\D/g, "");
   return (
     <main className="page-shell">
       <header className="site-header">
