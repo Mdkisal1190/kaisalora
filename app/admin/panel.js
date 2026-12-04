@@ -3,30 +3,40 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, initialPlatformEarnings = [], initialManualPayments = [], stats }) {
-  const [creators, setCreators] = useState(initialCreators);
+export default function AdminPanel({ initialProducts, initialPublishedProducts, initialManualPayments = [], initialSettings = {}, stats }) {
+  const [settings, setSettings] = useState({
+    announcement_text: initialSettings.announcement_text || "",
+    hero_title: initialSettings.hero_title || "Good ideas deserve to go further.",
+    hero_description: initialSettings.hero_description || "Discover useful digital products and find tools for your next idea.",
+    tagline: initialSettings.tagline || "Create. Discover. Sell.",
+    support_email: initialSettings.support_email || "",
+    whatsapp_number: initialSettings.whatsapp_number || ""
+  });
+  const [settingsBusy, setSettingsBusy] = useState(false);
   const [products, setProducts] = useState(initialProducts);
   const [publishedProducts, setPublishedProducts] = useState(initialPublishedProducts);
   const [manualPayments, setManualPayments] = useState(initialManualPayments);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
-  const commissionByCurrency = initialPlatformEarnings.reduce((totals, item) => {
-    const currency = (item.currency || "BDT").toUpperCase();
-    totals[currency] = (totals[currency] || 0) + Number(item.platform_fee || 0);
-    return totals;
-  }, {});
-  const formatCommission = (amount, currency) => new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount || 0);
+  function updateSetting(field, value) {
+    setSettings(current => ({ ...current, [field]: value }));
+  }
 
-  async function reviewCreator(id, status) {
-    setBusyId(id); setMessage("");
+  async function saveSettings(event) {
+    event.preventDefault();
+    setSettingsBusy(true);
+    setMessage("");
     try {
-      const { error } = await createClient().rpc("app_admin_review_creator", { p_user: id, p_status: status });
+      const { error } = await createClient().from("site_settings")
+        .update({ ...settings, updated_at: new Date().toISOString() })
+        .eq("id", 1);
       if (error) throw error;
-      setCreators(rows => rows.filter(row => row.id !== id));
-      setMessage("Creator application " + status + ".");
+      setMessage("Website settings saved successfully.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not update creator application.");
-    } finally { setBusyId(""); }
+      setMessage(error instanceof Error ? error.message : "Could not save website settings.");
+    } finally {
+      setSettingsBusy(false);
+    }
   }
 
   async function reviewProduct(id, status) {
@@ -79,14 +89,19 @@ export default function AdminPanel({ initialCreators, initialProducts, initialPu
 
   return <section className="admin-content">
     {message && <p className="form-message" role="status">{message}</p>}
-    {stats && <div className="admin-stats">{[["Users",stats.users],["Creators",stats.creators],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
-    <section className="admin-review-section" aria-label="Platform commission">
-      <div className="section-heading"><div><div className="eyebrow">KAISALORA REVENUE</div><h2>Platform commission</h2><p className="muted">Recorded from verified paid orders. This is a ledger total, not a confirmed bank or bKash balance.</p></div></div>
-      {Object.keys(commissionByCurrency).length ? <div className="admin-stats">{Object.entries(commissionByCurrency).sort(([a],[b])=>a.localeCompare(b)).map(([currency,amount])=><article className="admin-stat" key={currency}><span>{currency} commission recorded</span><strong>{formatCommission(amount,currency)}</strong></article>)}</div> : <div className="empty-state"><p>No verified paid-sale commission has been recorded yet.</p></div>}
+    <section className="admin-review-section admin-settings-section">
+      <div className="section-heading"><div><div className="eyebrow">STOREFRONT CONTROL</div><h2>Website settings</h2><p className="muted">Edit the homepage text and customer contact details. Changes are saved to the live site settings.</p></div></div>
+      <form className="admin-settings-form" onSubmit={saveSettings}>
+        <label>Announcement bar <small>Leave empty to hide it.</small><input maxLength={240} value={settings.announcement_text} onChange={event=>updateSetting("announcement_text",event.target.value)} placeholder="Example: Welcome to KAISALORA" /></label>
+        <label>Homepage headline <input required maxLength={100} value={settings.hero_title} onChange={event=>updateSetting("hero_title",event.target.value)} /></label>
+        <label>Homepage description <textarea maxLength={300} rows={3} value={settings.hero_description} onChange={event=>updateSetting("hero_description",event.target.value)} /></label>
+        <label>Tagline <input maxLength={100} value={settings.tagline} onChange={event=>updateSetting("tagline",event.target.value)} /></label>
+        <label>Support email <input type="email" maxLength={254} value={settings.support_email} onChange={event=>updateSetting("support_email",event.target.value)} placeholder="support@example.com" /></label>
+        <label>WhatsApp number <input maxLength={30} value={settings.whatsapp_number} onChange={event=>updateSetting("whatsapp_number",event.target.value)} placeholder="Country code + number" /></label>
+        <button className="primary-button" type="submit" disabled={settingsBusy}>{settingsBusy ? "Saving…" : "Save website settings"}</button>
+      </form>
     </section>
-    <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">CREATOR APPLICATIONS</div><h2>Waiting for approval</h2></div><span className="muted">{creators.length} pending</span></div>
-      {!creators.length ? <div className="empty-state"><h3>No pending applications</h3><p>New creator applications will appear here.</p></div> : <div className="admin-review-list">{creators.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.store_name}</h3><p>{row.bio || "No introduction provided."}</p><span className="field-hint">User ID: {row.id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"approved")}>{busyId===row.id?"Saving…":"Approve"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"rejected")}>Reject</button></div></article>)}</div>}
-    </section>
+    {stats && <div className="admin-stats">{[["Users",stats.users],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
     <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT MODERATION</div><h2>Products to review</h2></div><span className="muted">{products.length} pending</span></div>
       {!products.length ? <div className="empty-state"><h3>No pending products</h3><p>Creator uploads will appear here before public listing.</p></div> : <div className="admin-review-list">{products.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong>{row.file_name && <span className="field-hint">File: {row.file_name} · {Math.ceil((row.file_size || 0) / 1024)} KB</span>}{row.file_url && <a className="secondary-button admin-file-link" href={row.file_url} target="_blank" rel="noreferrer">Review private file</a>}<span className="field-hint">Seller: {row.seller_id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"published")}>{busyId===row.id?"Saving…":"Publish"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"rejected")}>Reject</button></div></article>)}</div>}
     </section>
