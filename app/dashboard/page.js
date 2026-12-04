@@ -53,7 +53,7 @@ export default async function DashboardPage() {
   }));
 
   return <main className="page-shell">
-    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link>{["creator","admin"].includes(profile?.role || "") && <Link href="/creator">Creator workspace</Link>}{profile?.role === "admin" && <Link href="/admin">Admin</Link>}</nav><SignOutButton /></header>
+    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell</Link>{["creator","admin"].includes(profile?.role || "") && <Link href="/creator">Creator workspace</Link>}{profile?.role === "admin" && <Link href="/admin">Admin</Link>}</nav><SignOutButton /></header>
     <section className="page-intro"><div className="eyebrow">YOUR KAISALORA ACCOUNT</div><h1>Welcome{profile?.display_name ? `, ${profile.display_name}` : ""}</h1><p>{user.email}</p></section>
     <section className="dashboard-section"><div className="section-heading"><div><div className="eyebrow">ACCOUNT ACTIVITY</div><h2>My purchases & downloads</h2></div><Link className="secondary-button" href="/explore">Explore products</Link></div>
       {error ? <p className="form-message">Purchase history is temporarily unavailable.</p> : !orders?.length ? <div className="empty-state"><h2>No purchases yet</h2><p>Free products you claim and completed purchases will appear here.</p><Link className="primary-button" href="/explore">Explore products</Link></div> :
