@@ -908,3 +908,54 @@ footer {
  .chat-compose-attachments>.primary-button{grid-column:2;grid-row:1 / span 2}
  .chat-compose-tools>small{width:100%}
 }
+
+/* Fiverr-inspired creator marketplace profile */
+.creator-marketplace-profile{background:#090c15;min-height:100vh}
+.creator-profile-cover{height:190px;margin:0 5%;border-radius:0 0 18px 18px;background:radial-gradient(ellipse at 15% 30%,#9b6bff66,transparent 42%),radial-gradient(ellipse at 80% 15%,#4338ca66,transparent 40%),linear-gradient(115deg,#17132c,#101a31 55%,#1d1740);display:flex;align-items:flex-end;padding:22px 30px}
+.creator-profile-cover span{color:#d9ccff;font-size:10px;font-weight:800;letter-spacing:2px}
+.creator-profile-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;max-width:1180px;margin:26px auto 70px;padding:0 22px;align-items:start}
+.creator-profile-main{min-width:0;display:grid;gap:18px}
+.creator-profile-card,.creator-profile-section,.creator-contact-card,.creator-profile-safety{border:1px solid #ffffff1b;border-radius:15px;background:linear-gradient(145deg,#151a2b,#0d111e)}
+.creator-profile-card{padding:25px}
+.creator-profile-identity{display:flex;align-items:center;gap:20px}
+.creator-profile-avatar{width:104px;height:104px;font-size:38px;border:3px solid #a78bfa88}
+.creator-profile-name{min-width:0}
+.creator-profile-name h1{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0;font-size:clamp(25px,4vw,37px);letter-spacing:-1.5px}
+.creator-profile-name>p{margin:0;color:#a1a1aa;font-size:12px}
+.creator-profile-name>p span{padding:0 5px;color:#a78bfa}
+.creator-profile-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff18}
+.creator-profile-stats>div{display:grid;gap:5px;min-width:145px;padding-right:24px;margin-right:24px;border-right:1px solid #ffffff18}
+.creator-profile-stats>div:last-child{border:0}
+.creator-profile-stats strong{font-size:17px;color:#f5f3ff}
+.creator-profile-stats span{font-size:10px;color:#9299aa}
+.creator-profile-section{padding:24px}
+.creator-profile-section h2{margin:0;font-size:21px;letter-spacing:-.6px}
+.creator-profile-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.creator-profile-section-title>a{color:#c4b5fd;font-size:11px;font-weight:700}
+.creator-profile-bio{margin:15px 0 0;color:#c4c7d1;font-size:13px;line-height:1.85;white-space:pre-wrap}
+.creator-profile-skills-block,.creator-profile-external-links{margin-top:22px;padding-top:18px;border-top:1px solid #ffffff18}
+.creator-profile-skills-block h3,.creator-profile-external-links h3{margin:0 0 12px;color:#f1effa;font-size:12px}
+.creator-profile-skills{display:flex;flex-wrap:wrap;gap:8px}
+.creator-profile-skills span{padding:8px 12px;border:1px solid #a78bfa35;border-radius:20px;background:#8b5cf610;color:#ddd6fe;font-size:11px}
+.creator-profile-external-links{display:flex;align-items:center;flex-wrap:wrap;gap:13px}
+.creator-profile-external-links h3{width:100%;margin-bottom:0}
+.creator-profile-external-links a{color:#c4b5fd;font-size:12px;font-weight:700}
+.creator-profile-sidebar{position:sticky;top:20px;display:grid;gap:12px}
+.creator-contact-card{padding:22px}
+.creator-contact-card h2{margin:10px 0;font-size:22px;letter-spacing:-.6px}
+.creator-contact-card>p{margin:0 0 18px;color:#a1a1aa;font-size:12px;line-height:1.7}
+.creator-contact-card .message-start-wrap,.creator-contact-card .message-start-button,.creator-contact-card>.primary-button{width:100%}
+.creator-contact-card .message-start-button,.creator-contact-card>.primary-button{justify-content:center;text-align:center}
+.creator-contact-divider{height:1px;margin:20px 0;background:#ffffff18}
+.creator-contact-facts{display:grid;gap:13px}
+.creator-contact-facts span{display:flex;justify-content:space-between;gap:12px;color:#cbd5e1;font-size:11px}
+.creator-contact-facts b{color:#9299aa;font-weight:500}
+.creator-profile-safety{padding:16px}
+.creator-profile-safety strong{color:#d9fbe7;font-size:12px}
+.creator-profile-safety strong span{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border-radius:50%;background:#16a34a25;color:#86efac}
+.creator-profile-safety p{margin:9px 0 0;color:#9299aa;font-size:10px;line-height:1.65}
+.creator-profile-section.creator-public-products{padding:24px}
+.creator-profile-section .section-heading{margin-bottom:17px}
+.creator-profile-section .home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+@media(max-width:850px){.creator-profile-layout{grid-template-columns:minmax(0,1fr) 270px;gap:14px}.creator-profile-stats>div{min-width:120px;margin-right:14px;padding-right:14px}}
+@media(max-width:700px){.creator-profile-cover{height:125px;margin:0 4%;padding:15px}.creator-profile-layout{grid-template-columns:1fr;margin:16px auto 45px;padding:0 4%}.creator-profile-sidebar{position:static;grid-row:1}.creator-profile-card{padding:18px}.creator-profile-identity{align-items:flex-start;gap:13px}.creator-profile-avatar{width:76px;height:76px;font-size:29px}.creator-profile-name h1{font-size:23px;letter-spacing:-.8px}.creator-profile-stats{gap:13px}.creator-profile-stats>div{min-width:0;flex:1;padding:0;margin:0;border:0}.creator-profile-stats strong{font-size:15px}.creator-profile-stats span{font-size:9px}.creator-profile-section,.creator-profile-section.creator-public-products{padding:18px}.creator-profile-section .home-product-grid{grid-template-columns:1fr}.creator-contact-card{padding:18px}}
