@@ -959,3 +959,30 @@ footer {
 .creator-profile-section .home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
 @media(max-width:850px){.creator-profile-layout{grid-template-columns:minmax(0,1fr) 270px;gap:14px}.creator-profile-stats>div{min-width:120px;margin-right:14px;padding-right:14px}}
 @media(max-width:700px){.creator-profile-cover{height:125px;margin:0 4%;padding:15px}.creator-profile-layout{grid-template-columns:1fr;margin:16px auto 45px;padding:0 4%}.creator-profile-sidebar{position:static;grid-row:1}.creator-profile-card{padding:18px}.creator-profile-identity{align-items:flex-start;gap:13px}.creator-profile-avatar{width:76px;height:76px;font-size:29px}.creator-profile-name h1{font-size:23px;letter-spacing:-.8px}.creator-profile-stats{gap:13px}.creator-profile-stats>div{min-width:0;flex:1;padding:0;margin:0;border:0}.creator-profile-stats strong{font-size:15px}.creator-profile-stats span{font-size:9px}.creator-profile-section,.creator-profile-section.creator-public-products{padding:18px}.creator-profile-section .home-product-grid{grid-template-columns:1fr}.creator-contact-card{padding:18px}}
+
+
+/* Manual bKash checkout */
+.checkout-instructions {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid rgba(160, 130, 255, .24);
+  border-radius: 14px;
+  background: rgba(115, 82, 210, .08);
+}
+.checkout-instructions p { margin: 0; color: var(--muted, #a8a5b8); font-size: .92rem; line-height: 1.55; }
+.manual-payment-label { display: block; margin: 14px 0 7px; font-weight: 650; }
+.manual-payment-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(160, 130, 255, .32);
+  border-radius: 10px;
+  background: rgba(9, 12, 29, .72);
+  color: inherit;
+  font: inherit;
+}
+.manual-payment-input:focus { outline: 2px solid rgba(160, 130, 255, .55); outline-offset: 2px; }
