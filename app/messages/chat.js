@@ -14,6 +14,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [blocked, setBlocked] = useState(false);
+  const [reportingId, setReportingId] = useState("");
   const bottom = useRef(null);
   const fileInput = useRef(null);
   const supabaseRef = useRef(null);
@@ -124,20 +125,42 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
   async function blockUser() {
     if (!confirm("Is user ko block karna hai? Is conversation mein naye messages band ho jayenge.")) return;
     const client = supabaseRef.current || createClient();
-    const { data: conversation } = await client.from("conversations").select("customer_id,creator_id").eq("id", conversationId).single();
-    if (!conversation) return;
-    const blockedId = conversation.customer_id === currentUserId ? conversation.creator_id : conversation.customer_id;
-    const { error } = await client.from("message_blocks").insert({ blocker_id: currentUserId, blocked_id: blockedId });
+    const { data: { user } } = await client.auth.getUser();
+    if (!user || user.id !== currentUserId) { setNotice("Please sign in again."); return; }
+    const { data: conversation, error: conversationError } = await client.from("conversations")
+      .select("customer_id,creator_id").eq("id", conversationId).maybeSingle();
+    if (conversationError || !conversation) { setNotice("Conversation nahi mil rahi. Page refresh karke try karo."); return; }
+    if (![conversation.customer_id, conversation.creator_id].includes(user.id)) {
+      setNotice("You cannot block users outside this conversation."); return;
+    }
+    const blockedId = conversation.customer_id === user.id ? conversation.creator_id : conversation.customer_id;
+    const { error } = await client.from("message_blocks").insert({ blocker_id: user.id, blocked_id: blockedId });
     if (error && error.code !== "23505") setNotice(error.message);
     else { setBlocked(true); setNotice("User blocked."); }
   }
 
   async function reportMessage(messageId) {
-    const reason = window.prompt("Report karne ka reason likho:");
-    if (!reason || reason.trim().length < 3) return;
+    if (reportingId) return;
+    const reason = window.prompt("Report ka reason likho (3–1000 characters):");
+    if (reason === null) return;
+    const cleanReason = reason.trim();
+    if (cleanReason.length < 3) { setNotice("Reason kam se kam 3 characters ka hona chahiye."); return; }
+    if (cleanReason.length > 1000) { setNotice("Report reason 1,000 characters se chhota rakho."); return; }
+    setReportingId(messageId);
     const client = supabaseRef.current || createClient();
-    const { error } = await client.from("message_reports").insert({ reporter_id: currentUserId, message_id: messageId, reason: reason.trim() });
-    setNotice(error ? error.message : "Report submit ho gayi.");
+    try {
+      const { data: { user } } = await client.auth.getUser();
+      if (!user || user.id !== currentUserId) { setNotice("Please sign in again."); return; }
+      const { error } = await client.from("message_reports").insert({
+        reporter_id: user.id, message_id: messageId, reason: cleanReason
+      });
+      if (error?.code === "23505") setNotice("Aap is message ko pehle hi report kar chuke ho.");
+      else setNotice(error ? error.message : "Report submit ho gayi.");
+    } catch (error) {
+      setNotice(error?.message || "Report submit nahi ho saki.");
+    } finally {
+      setReportingId("");
+    }
   }
 
   return <main className="page-shell messages-page">
@@ -152,7 +175,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
             {message.attachment_mime?.startsWith("image/") && message.attachment_url && <a href={message.attachment_url} target="_blank" rel="noreferrer"><img src={message.attachment_url} alt={message.attachment_name || "Shared image"} /></a>}
             <div className="chat-attachment-info"><span>📎 {message.attachment_name || "Attachment"}</span><small>{Math.max(1, Math.round((message.attachment_size || 0) / 1024))} KB</small>{message.attachment_url ? <a href={message.attachment_url} target="_blank" rel="noreferrer" download={message.attachment_name || undefined}>Open / Download</a> : <small>File unavailable</small>}</div>
           </div>}
-          <div className="chat-message-meta"><time>{new Date(message.created_at).toLocaleString()}</time>{message.sender_id === currentUserId ? <span>{message.read_at ? "Seen" : "Sent"}</span> : <button type="button" onClick={() => reportMessage(message.id)}>Report</button>}</div>
+          <div className="chat-message-meta"><time>{new Date(message.created_at).toLocaleString()}</time>{message.sender_id === currentUserId ? <span>{message.read_at ? "Seen" : "Sent"}</span> : <button type="button" onClick={() => reportMessage(message.id)} disabled={Boolean(reportingId)}>{reportingId === message.id ? "Reporting…" : "Report"}</button>}</div>
         </article>)}
         <div ref={bottom} />
       </div>
