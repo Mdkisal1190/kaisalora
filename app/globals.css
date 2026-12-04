@@ -986,3 +986,17 @@ footer {
   font: inherit;
 }
 .manual-payment-input:focus { outline: 2px solid rgba(160, 130, 255, .55); outline-offset: 2px; }
+
+
+/* Admin control room settings */
+.admin-settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.admin-settings-form label{display:grid;gap:8px;color:#e5e7eb;font-size:12px;font-weight:700}
+.admin-settings-form label small{color:#9299aa;font-size:10px;font-weight:400}
+.admin-settings-form input,.admin-settings-form textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #ffffff24;border-radius:10px;background:#090d18;color:#f8fafc;font:inherit;font-size:13px}
+.admin-settings-form textarea{resize:vertical;line-height:1.6}
+.admin-settings-form input:focus,.admin-settings-form textarea:focus{outline:2px solid #8b5cf6;outline-offset:2px}
+.admin-settings-form button{justify-self:start;grid-column:1/-1}
+.home-announcement{padding:11px 5%;border-bottom:1px solid #a78bfa45;background:#8b5cf61a;color:#e9ddff;text-align:center;font-size:12px;font-weight:700;letter-spacing:.2px}
+.help-support-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.help-support-links a{padding:10px 14px;border:1px solid #ffffff24;border-radius:10px;color:#ddd6fe;font-size:12px}
+@media(max-width:650px){.admin-settings-form{grid-template-columns:1fr}.admin-settings-form button{grid-column:1}.home-announcement{font-size:11px}}
