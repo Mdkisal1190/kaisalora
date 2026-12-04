@@ -1,3 +1,4 @@
+import HomeHeader from "./home-header";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
@@ -40,18 +41,7 @@ export default async function Home() {
 
   return (
     <main className="home-page">
-      <header className="site-header home-header">
-        <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <nav>
-          <a href="/explore">Explore</a>
-          <a href="/creators">Creators</a>
-          <a href="#categories">Categories</a>
-          <a href="/sell">Sell on KAISALORA</a>
-        </nav>
-        <a className="login-button" href={user ? "/dashboard" : "/login"}>
-          {user ? "My account" : "Sign in"}
-        </a>
-      </header>
+      <HomeHeader user={!!user} />
 
       <section className="hero home-hero">
         <div className="hero-orbit hero-orbit-one" />
