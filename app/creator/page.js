@@ -14,7 +14,7 @@ export default async function CreatorPage() {
 
   const [{ data: profile }, { data: application }, { data: categories }, { data: products }, { data: earnings }, { data: payouts }] = await Promise.all([
     supabase.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle(),
-    supabase.from("creators").select("id,application_status,store_name,bio,website,avatar_url,is_verified").eq("id", user.id).maybeSingle(),
+    supabase.from("creators").select("id,application_status,store_name,bio,website,avatar_url,is_verified,skills,country,portfolio_url,created_at").eq("id", user.id).maybeSingle(),
     supabase.from("categories").select("id,name").order("sort_order", { ascending: true }),
     supabase.from("products").select("id,title,status,price,currency,created_at,thumbnail_url").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30),
     supabase.from("creator_earnings").select("id,creator_amount,currency,status,created_at").eq("creator_id", user.id).order("created_at", { ascending: false }).limit(100),
@@ -34,7 +34,7 @@ export default async function CreatorPage() {
     initialEarnings={earnings || []}
     initialPayouts={payouts || []}
     storeName={application?.store_name || profile?.display_name || "My store"}
-    creatorProfile={application || { store_name: profile?.display_name || "My store", bio: "", website: "", avatar_url: null, is_verified: false }}
+    creatorProfile={application || { store_name: profile?.display_name || "My store", bio: "", website: "", avatar_url: null, is_verified: false, skills: [], country: "", portfolio_url: "" }}
     userId={user.id}
   />;
 }
