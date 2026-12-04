@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialProducts, initialPublishedProducts, initialManualPayments = [], initialSettings = {}, stats }) {
+export default function AdminPanel({ initialProducts, initialPublishedProducts, initialManualPayments = [], initialSettings = {}, initialOrders = [], initialUsers = [], stats }) {
   const [settings, setSettings] = useState({
     announcement_text: initialSettings.announcement_text || "",
     hero_title: initialSettings.hero_title || "Good ideas deserve to go further.",
@@ -147,6 +147,14 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
         <div><h3>{row.product_title}</h3><p>Amount: <strong>{row.currency} {row.amount}</strong></p><p>Transaction ID: <strong>{row.transaction_id}</strong></p><span className="field-hint">Order: {row.order_id} · Customer: {row.customer_id}</span><span className="field-hint">Submitted: {new Date(row.created_at).toLocaleString()}</span></div>
         <div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewManualPayment(row.id,"approved")}>{busyId===row.id?"Saving…":"Verify & approve"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewManualPayment(row.id,"rejected")}>Reject</button></div>
       </article>)}</div>}
+    </section>
+    <section className="admin-review-section">
+      <div className="section-heading"><div><div className="eyebrow">CUSTOMER ORDERS</div><h2>Recent orders</h2><p className="muted">Payment status and order history. Pending payments are only marked paid after verified provider confirmation or manual review.</p></div><span className="muted">{initialOrders.length} shown</span></div>
+      {!initialOrders.length ? <div className="empty-state"><h3>No orders yet</h3><p>Customer purchases will appear here.</p></div> : <div className="admin-review-list">{initialOrders.map(order=><article className="admin-review-card" key={order.id}><div><h3>{order.currency} {Number(order.total_amount || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}</h3><p>Status: <strong>{order.status}</strong> · Provider: {order.payment_provider || "Not set"}</p><span className="field-hint">Order: {order.id} · Customer: {order.customer_id}</span><span className="field-hint">Created: {new Date(order.created_at).toLocaleString()}</span>{order.paid_at ? <span className="field-hint">Paid: {new Date(order.paid_at).toLocaleString()}</span> : null}</div></article>)}</div>}
+    </section>
+    <section className="admin-review-section">
+      <div className="section-heading"><div><div className="eyebrow">USER DIRECTORY</div><h2>Recent user accounts</h2><p className="muted">Account overview. Privileged roles are protected from casual edits to prevent accidental admin lockout.</p></div><span className="muted">{initialUsers.length} shown</span></div>
+      {!initialUsers.length ? <div className="empty-state"><h3>No user profiles yet</h3><p>Registered accounts will appear here.</p></div> : <div className="admin-review-list">{initialUsers.map(account=><article className="admin-review-card" key={account.id}><div><h3>{account.display_name || "KAISALORA user"}</h3><p>Role: <strong>{account.role || "customer"}</strong></p><span className="field-hint">User ID: {account.id}</span><span className="field-hint">Joined: {new Date(account.created_at).toLocaleDateString()}</span></div></article>)}</div>}
     </section>
   </section>;
 }
