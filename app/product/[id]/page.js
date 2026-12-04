@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
+import PaidCheckoutButton from "./paid-checkout-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -65,7 +66,7 @@ export default async function ProductPage({ params }) {
 
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
-          : <div className="product-checkout-panel product-checkout-disabled"><div><strong>Paid checkout coming soon</strong><small>Online payment is not enabled yet. You will not be charged on this page.</small></div><span className="coming-soon-pill">COMING SOON</span></div>}
+          : <div className="product-checkout-panel"><div><strong>Secure sandbox checkout</strong><small>Test the checkout flow. No real payment will be taken.</small></div><PaidCheckoutButton productId={product.id} /></div>}
 
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
