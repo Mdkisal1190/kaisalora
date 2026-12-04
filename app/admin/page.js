@@ -24,7 +24,7 @@ export default async function AdminPage() {
   ]);
 
   const { data: manualPayments } = await supabase.from("manual_payment_submissions")
-    .select("id,order_id,customer_id,transaction_id,amount,currency,status,created_at")
+    .select("id,order_id,customer_id,transaction_id,amount,currency,payment_method,status,created_at")
     .eq("status", "submitted")
     .order("created_at", { ascending: true });
   const manualOrderIds = (manualPayments || []).map(payment => payment.order_id);
