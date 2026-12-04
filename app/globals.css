@@ -781,3 +781,27 @@ footer {
     border-bottom: 0;
   }
 }
+
+
+/* Creator earnings and payout history */
+.creator-earnings-panel{margin:0 7% 28px;padding:24px;border:1px solid #a78bfa35;border-radius:17px;background:linear-gradient(145deg,#171a2d,#0d111e)}
+.creator-earnings-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.creator-earnings-heading h2{margin:8px 0;font-size:25px;letter-spacing:-1px}
+.creator-earnings-heading p{margin:0;color:#9299aa;font-size:12px;line-height:1.6}
+.creator-commission-tag{padding:8px 11px;border:1px solid #a78bfa45;border-radius:20px;color:#d8ccff;font-size:10px;font-weight:800;white-space:nowrap}
+.creator-earnings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.creator-earnings-currency{display:grid;gap:12px;padding:17px;border:1px solid #ffffff18;border-radius:12px;background:#090d18}
+.creator-earnings-currency>strong{color:#c4b5fd;font-size:13px;letter-spacing:1px}
+.creator-earnings-currency>div{display:flex;justify-content:space-between;gap:12px;color:#9299aa;font-size:11px}
+.creator-earnings-currency b{color:#f4f0ff;font-size:12px}
+.creator-earnings-empty{margin:0;padding:15px;border:1px dashed #ffffff24;border-radius:10px;color:#9299aa;font-size:12px;line-height:1.6}
+.creator-payout-history{margin-top:20px;padding-top:18px;border-top:1px solid #ffffff18}
+.creator-payout-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.creator-payout-title strong{font-size:13px;color:#f1effa}
+.creator-payout-title span{font-size:10px;color:#9299aa}
+.creator-payout-list{display:grid;gap:8px}
+.creator-payout-list article{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff15;border-radius:10px;background:#090d18}
+.creator-payout-list article>div{display:grid;gap:4px}
+.creator-payout-list article strong{font-size:12px;color:#eee9ff}
+.creator-payout-list article small{font-size:10px;color:#858b9b}
+@media(max-width:700px){.creator-earnings-panel{margin:0 5% 22px;padding:18px}.creator-earnings-heading{flex-direction:column}.creator-earnings-heading h2{font-size:22px}.creator-earnings-grid{grid-template-columns:1fr}.creator-payout-list article{align-items:flex-start}}
