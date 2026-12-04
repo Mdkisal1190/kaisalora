@@ -10,7 +10,22 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
     hero_description: initialSettings.hero_description || "Discover useful digital products and find tools for your next idea.",
     tagline: initialSettings.tagline || "Create. Discover. Sell.",
     support_email: initialSettings.support_email || "",
-    whatsapp_number: initialSettings.whatsapp_number || ""
+    whatsapp_number: initialSettings.whatsapp_number || "",
+    site_name: initialSettings.site_name || "KAISALORA",
+    logo_url: initialSettings.logo_url || "",
+    primary_color: initialSettings.primary_color || "#111827",
+    accent_color: initialSettings.accent_color || "#8B5CF6",
+    default_currency: initialSettings.default_currency || "USD",
+    bkash_number: initialSettings.bkash_number || "",
+    nagad_number: initialSettings.nagad_number || "",
+    payment_instructions: initialSettings.payment_instructions || "",
+    ads_enabled: Boolean(initialSettings.ads_enabled),
+    ads_provider: initialSettings.ads_provider || "none",
+    ads_publisher_id: initialSettings.ads_publisher_id || "",
+    ads_header_slot: initialSettings.ads_header_slot || "",
+    ads_home_slot: initialSettings.ads_home_slot || "",
+    ads_product_slot: initialSettings.ads_product_slot || "",
+    footer_text: initialSettings.footer_text || ""
   });
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [products, setProducts] = useState(initialProducts);
@@ -98,7 +113,25 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
         <label>Tagline <input maxLength={100} value={settings.tagline} onChange={event=>updateSetting("tagline",event.target.value)} /></label>
         <label>Support email <input type="email" maxLength={254} value={settings.support_email} onChange={event=>updateSetting("support_email",event.target.value)} placeholder="support@example.com" /></label>
         <label>WhatsApp number <input maxLength={30} value={settings.whatsapp_number} onChange={event=>updateSetting("whatsapp_number",event.target.value)} placeholder="Country code + number" /></label>
-        <button className="primary-button" type="submit" disabled={settingsBusy}>{settingsBusy ? "Saving…" : "Save website settings"}</button>
+        <label>Website name <input required maxLength={60} value={settings.site_name} onChange={event=>updateSetting("site_name",event.target.value)} /></label>
+        <label>Logo image URL <input type="url" maxLength={500} value={settings.logo_url} onChange={event=>updateSetting("logo_url",event.target.value)} placeholder="https://example.com/logo.png" /></label>
+        <label>Primary brand color <input type="color" value={settings.primary_color} onChange={event=>updateSetting("primary_color",event.target.value)} /></label>
+        <label>Accent brand color <input type="color" value={settings.accent_color} onChange={event=>updateSetting("accent_color",event.target.value)} /></label>
+        <label>Default currency <select value={settings.default_currency} onChange={event=>updateSetting("default_currency",event.target.value)}><option value="USD">USD</option><option value="BDT">BDT (৳)</option></select></label>
+        <div className="eyebrow">PAYMENT SETTINGS</div>
+        <label>bKash merchant/personal receiving number <input maxLength={30} value={settings.bkash_number} onChange={event=>updateSetting("bkash_number",event.target.value)} placeholder="Enter receiving number" /></label>
+        <label>Nagad receiving number <input maxLength={30} value={settings.nagad_number} onChange={event=>updateSetting("nagad_number",event.target.value)} placeholder="Enter receiving number" /></label>
+        <label>Payment instructions <textarea rows={3} maxLength={500} value={settings.payment_instructions} onChange={event=>updateSetting("payment_instructions",event.target.value)} placeholder="Explain how buyers should pay and submit their transaction ID." /></label>
+        <div className="eyebrow">ADVERTISEMENT SETTINGS</div>
+        <label><input type="checkbox" checked={settings.ads_enabled} onChange={event=>updateSetting("ads_enabled",event.target.checked)} /> Enable advertisement placements</label>
+        <label>Ad provider <select value={settings.ads_provider} onChange={event=>updateSetting("ads_provider",event.target.value)}><option value="none">Not configured</option><option value="adsense">Google AdSense</option></select></label>
+        <label>Publisher ID <input maxLength={80} value={settings.ads_publisher_id} onChange={event=>updateSetting("ads_publisher_id",event.target.value)} placeholder="pub-..." /></label>
+        <label>Header ad slot ID <input maxLength={40} value={settings.ads_header_slot} onChange={event=>updateSetting("ads_header_slot",event.target.value)} /></label>
+        <label>Homepage ad slot ID <input maxLength={40} value={settings.ads_home_slot} onChange={event=>updateSetting("ads_home_slot",event.target.value)} /></label>
+        <label>Product page ad slot ID <input maxLength={40} value={settings.ads_product_slot} onChange={event=>updateSetting("ads_product_slot",event.target.value)} /></label>
+        <label>Footer text <textarea rows={2} maxLength={300} value={settings.footer_text} onChange={event=>updateSetting("footer_text",event.target.value)} /></label>
+        <p className="field-hint">Ad IDs are stored here. Ads will only display after the provider is approved and the placements are safely connected; do not paste unknown scripts or secret keys.</p>
+        <button className="primary-button" type="submit" disabled={settingsBusy}>{settingsBusy ? "Saving…" : "Save all website settings"}</button>
       </form>
     </section>
     {stats && <div className="admin-stats">{[["Users",stats.users],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
