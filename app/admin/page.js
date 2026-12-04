@@ -22,6 +22,26 @@ export default async function AdminPage() {
     supabase.from("creator_earnings").select("id,platform_fee,currency,status,created_at").neq("status", "reversed").order("created_at", { ascending: false }).limit(500)
   ]);
 
+  const { data: manualPayments } = await supabase.from("manual_payment_submissions")
+    .select("id,order_id,customer_id,transaction_id,amount,currency,status,created_at")
+    .eq("status", "submitted")
+    .order("created_at", { ascending: true });
+  const manualOrderIds = (manualPayments || []).map(payment => payment.order_id);
+  let paymentReviews = manualPayments || [];
+  if (manualOrderIds.length) {
+    const [{ data: paymentOrders }, { data: paymentItems }] = await Promise.all([
+      supabase.from("orders").select("id,total_amount,currency,created_at").in("id", manualOrderIds),
+      supabase.from("order_items").select("order_id,products(title)").in("order_id", manualOrderIds)
+    ]);
+    const orderById = new Map((paymentOrders || []).map(order => [order.id, order]));
+    const titleByOrder = new Map((paymentItems || []).map(item => [item.order_id, item.products?.title || "Digital product"]));
+    paymentReviews = paymentReviews.map(payment => ({
+      ...payment,
+      order: orderById.get(payment.order_id) || null,
+      product_title: titleByOrder.get(payment.order_id) || "Digital product"
+    }));
+  }
+
   const pendingIds = (products || []).map(product => product.id);
   let reviewProducts = products || [];
   if (pendingIds.length) {
@@ -44,6 +64,6 @@ export default async function AdminPage() {
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/creator">Creator workspace</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin review</h1><p>Review creator applications and digital products before they are listed publicly.</p></section>
-    <AdminPanel initialCreators={creators || []} initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialPlatformEarnings={platformEarnings || []} stats={stats || null} />
+    <AdminPanel initialCreators={creators || []} initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialPlatformEarnings={platformEarnings || []} initialManualPayments={paymentReviews} stats={stats || null} />
   </main>;
 }
