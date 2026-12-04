@@ -28,6 +28,7 @@ export default function AdminPanel({ initialCreators, initialProducts, initialPu
       const client = createClient();
       const { error } = await client.from("products").update({
         status,
+        published_at: status === "published" ? new Date().toISOString() : null,
         rejection_reason: status === "rejected" ? "Please review the product details and resubmit." : null
       }).eq("id", id);
       if (error) throw error;
