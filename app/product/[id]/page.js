@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
 import PaidCheckoutButton from "./paid-checkout-button";
+import StartConversationButton from "@/app/messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -28,7 +29,10 @@ export default async function ProductPage({ params }) {
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: { user } }, { data: creator }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle()
+  ]);
   const isFree = Number(product.price) === 0;
   const currency = product.currency || "BDT";
   const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
@@ -36,7 +40,7 @@ export default async function ProductPage({ params }) {
   return <main className="page-shell product-page">
     <header className="site-header product-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-      <nav><Link href="/explore">Explore</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
+      <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
       {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={"/login?next=" + encodeURIComponent("/product/" + id)}>Sign in</Link>}
     </header>
 
