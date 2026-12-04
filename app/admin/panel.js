@@ -87,6 +87,18 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
     } finally { setBusyId(""); }
   }
 
+  async function updatePublishedPrice(id, price, currency) {
+    const parsedPrice = Number(price);
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) { setMessage("Enter a valid non-negative product price."); return; }
+    setBusyId(id); setMessage("");
+    try {
+      const { error } = await createClient().from("products").update({ price: parsedPrice, currency }).eq("id", id).eq("status", "published");
+      if (error) throw error;
+      setPublishedProducts(rows => rows.map(row => row.id === id ? { ...row, price: parsedPrice, currency } : row));
+      setMessage("Product price updated.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not update product price."); }
+    finally { setBusyId(""); }
+  }
   async function takeOffline(id) {
     setBusyId(id); setMessage("");
     try {
@@ -139,7 +151,7 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
       {!products.length ? <div className="empty-state"><h3>No pending products</h3><p>Creator uploads will appear here before public listing.</p></div> : <div className="admin-review-list">{products.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong>{row.file_name && <span className="field-hint">File: {row.file_name} · {Math.ceil((row.file_size || 0) / 1024)} KB</span>}{row.file_url && <a className="secondary-button admin-file-link" href={row.file_url} target="_blank" rel="noreferrer">Review private file</a>}<span className="field-hint">Seller: {row.seller_id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"published")}>{busyId===row.id?"Saving…":"Publish"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewProduct(row.id,"rejected")}>Reject</button></div></article>)}</div>}
     </section>
     <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">LIVE CATALOGUE</div><h2>Published products</h2></div><span className="muted">{publishedProducts.length} shown</span></div>
-      {!publishedProducts.length ? <div className="empty-state"><h3>No published products</h3><p>Approved products will appear here.</p></div> : <div className="admin-review-list">{publishedProducts.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong></div><div className="admin-actions"><button className="secondary-button" disabled={!!busyId} onClick={()=>takeOffline(row.id)}>{busyId===row.id?"Saving…":"Take offline"}</button></div></article>)}</div>}
+      {!publishedProducts.length ? <div className="empty-state"><h3>No published products</h3><p>Approved products will appear here.</p></div> : <div className="admin-review-list">{publishedProducts.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong><div className="admin-actions"><input aria-label={"New price for " + row.title} type="number" min="0" step="0.01" defaultValue={row.price} id={"price-" + row.id} /><select aria-label={"Currency for " + row.title} defaultValue={row.currency || "USD"} id={"currency-" + row.id}><option value="USD">USD</option><option value="BDT">BDT</option></select><button className="primary-button" disabled={!!busyId} onClick={()=>{const price=document.getElementById("price-" + row.id)?.value;const currency=document.getElementById("currency-" + row.id)?.value || "USD";updatePublishedPrice(row.id,price,currency);}}>Save price</button></div></div><div className="admin-actions"><button className="secondary-button" disabled={!!busyId} onClick={()=>takeOffline(row.id)}>{busyId===row.id?"Saving…":"Take offline"}</button></div></article>)}</div>}
     </section>
     <section className="admin-review-section">
       <div className="section-heading"><div><div className="eyebrow">MANUAL PAYMENT REVIEW</div><h2>bKash transactions</h2><p className="muted">Approve only after independently confirming the payment in the authorized business account.</p></div><span className="muted">{manualPayments.length} awaiting review</span></div>
