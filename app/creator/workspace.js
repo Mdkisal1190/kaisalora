@@ -160,7 +160,7 @@ export default function CreatorWorkspace({ categories, initialProducts, initialE
   return <main className="page-shell creator-page">
     <header className="site-header creator-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-      <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href={`/creators/${userId}`}>Public profile</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav>
+      <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href="/messages">Messages</Link><Link href={`/creators/${userId}`}>Public profile</Link><Link href="/dashboard">My account</Link><Link href="/admin">Admin</Link></nav>
       <span className="creator-store-name">{storeName}</span>
     </header>
 
