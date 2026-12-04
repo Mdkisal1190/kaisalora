@@ -40,7 +40,18 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     const channel = client.channel("conversation-" + conversationId)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, () => refreshMessages(client))
       .subscribe();
-    client.from("message_blocks").select("id").eq("blocker_id", currentUserId).then(({ data }) => setBlocked(Boolean(data?.length)));
+    async function checkConversationBlock() {
+      const { data: conversation } = await client.from("conversations")
+        .select("customer_id,creator_id").eq("id", conversationId).maybeSingle();
+      if (!conversation) { setBlocked(true); return; }
+      const otherId = conversation.customer_id === currentUserId ? conversation.creator_id : conversation.customer_id;
+      const [outgoing, incoming] = await Promise.all([
+        client.from("message_blocks").select("id").eq("blocker_id", currentUserId).eq("blocked_id", otherId).limit(1),
+        client.from("message_blocks").select("id").eq("blocker_id", otherId).eq("blocked_id", currentUserId).limit(1)
+      ]);
+      setBlocked(Boolean(outgoing.data?.length || incoming.data?.length));
+    }
+    checkConversationBlock();
     return () => { client.removeChannel(channel); };
   }, [conversationId, currentUserId]);
 
