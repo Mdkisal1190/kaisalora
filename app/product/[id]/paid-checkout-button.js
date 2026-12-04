@@ -25,7 +25,11 @@ export default function PaidCheckoutButton({ productId }) {
         throw new Error(result.error || "Sandbox checkout is not ready yet.");
       }
       const checkout = new URL(result.checkoutUrl);
-      if (checkout.protocol !== "https:" || !checkout.hostname.endsWith("sslcommerz.com")) {
+      const host = checkout.hostname.toLowerCase();
+      if (
+        checkout.protocol !== "https:" ||
+        !(host === "sslcommerz.com" || host.endsWith(".sslcommerz.com"))
+      ) {
         throw new Error("Payment provider returned an invalid checkout address.");
       }
       window.location.assign(checkout.toString());
