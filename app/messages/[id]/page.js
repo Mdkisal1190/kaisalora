@@ -20,7 +20,7 @@ export default async function ConversationPage({ params }) {
   const [{ data: creator }, { data: profile }, { data: messages }] = await Promise.all([
     supabase.from("creators").select("store_name,avatar_url").eq("id", otherId).maybeSingle(),
     supabase.from("profiles").select("display_name,avatar_url").eq("id", otherId).maybeSingle(),
-    supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at").eq("conversation_id", id).order("created_at", {ascending:true}).limit(300)
+    supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_mime,attachment_size").eq("conversation_id", id).order("created_at", {ascending:true}).limit(300)
   ]);
   const otherName = creator?.store_name || profile?.display_name || "KAISALORA member";
   const otherAvatar = creator?.avatar_url || profile?.avatar_url || null;
