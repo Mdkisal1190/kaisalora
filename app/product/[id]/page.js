@@ -29,12 +29,12 @@ export default async function ProductPage({ params }) {
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
-  const [{ data: { user } }, { data: creator }] = await Promise.all([
+  const [{ data: { user } }, { data: creator }, { data: siteSettings }] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle()
   ]);
   const isFree = Number(product.price) === 0;
-  const currency = product.currency || "BDT";
+  const currency = product.currency || siteSettings?.default_currency || "BDT";
   const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
   return <main className="page-shell product-page">
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }) {
 
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
-          : <div className="product-checkout-panel"><div><strong>Manual bKash payment</strong><small>Submit your transaction ID. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={process.env.NEXT_PUBLIC_KAISALORA_BKASH_NUMBER || ""} /></div>}
+          : <div className="product-checkout-panel"><div><strong>Manual bKash payment</strong><small>Submit your transaction ID. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={siteSettings?.bkash_number || ""} paymentInstructions={siteSettings?.payment_instructions || ""} /></div>}
 
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
