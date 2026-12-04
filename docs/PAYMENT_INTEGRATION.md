@@ -37,6 +37,20 @@ This migration has been applied to the connected Supabase project. The verified-
 
 The create/IPN routes are not operational until sandbox credentials and the server-only Supabase service-role secret are configured. Paid checkout remains disabled in the product UI.
 
+## Manual bKash payment workflow
+
+The paid-product page now supports a manual transaction-submission flow, provided the deployment has an authorized KAISALORA business bKash collection number configured as `NEXT_PUBLIC_KAISALORA_BKASH_NUMBER`.
+
+1. The signed-in buyer creates a pending order. The database reads the product price and currency; the browser cannot set the amount.
+2. The page displays the configured business collection number, exact BDT amount, and order reference.
+3. After paying through the payment method supported by that authorized business account, the buyer submits the bKash transaction ID.
+4. The database records the submission as `submitted`; it does not mark the order paid.
+5. An administrator independently confirms the transaction in the authorized business account and approves or rejects it in `/admin`.
+6. Only approval marks the order `paid`. Existing purchase checks and private storage policies then allow the download.
+7. A rejected submission clears the pending order's payment reference so the buyer can submit a corrected transaction ID.
+
+Migration `20261204000100_manual_bkash_payment_review.sql` creates the RLS-protected submission ledger and buyer/admin RPCs. The migration is applied to the connected Supabase project. The buyer UI remains disabled until an approved business bKash number is configured. Do not configure a personal peer-to-peer number for commercial collections; confirm that the account type and use are authorized by bKash.
+
 ## Security and release checklist
 
 - Keep merchant secrets and Supabase service-role key in Cloudflare encrypted secrets, never in browser code, GitHub source, screenshots, or chat.
