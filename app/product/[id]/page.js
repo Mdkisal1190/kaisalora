@@ -31,7 +31,8 @@ export default async function ProductPage({ params }) {
 
   const [{ data: { user } }, { data: creator }, { data: siteSettings }] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle()
+    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle(),
+    supabase.from("site_settings").select("default_currency,bkash_number,nagad_number,payment_instructions,site_name,logo_url,tagline,footer_text").eq("id", 1).maybeSingle()
   ]);
   const isFree = Number(product.price) === 0;
   const currency = product.currency || siteSettings?.default_currency || "BDT";
