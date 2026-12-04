@@ -14,7 +14,7 @@ export default async function AdminPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const [{ data: products }, { data: publishedProducts }, { data: stats }, { data: settings }] = await Promise.all([
+  const [{ data: products }, { data: publishedProducts }, { data: stats }, { data: settings }, { data: recentOrders }, { data: recentUsers }] = await Promise.all([
     supabase.from("products").select("id,title,description,price,currency,seller_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
     supabase.rpc("app_admin_stats"),
@@ -63,6 +63,6 @@ export default async function AdminPage() {
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/explore">Storefront</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin Control Room</h1><p>Manage your KAISALORA storefront, products, orders and website settings.</p></section>
-    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialManualPayments={paymentReviews} initialSettings={settings || {}} stats={stats || null} />
+    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialManualPayments={paymentReviews} initialSettings={settings || {}} initialOrders={recentOrders || []} initialUsers={recentUsers || []} stats={stats || null} />
   </main>;
 }
