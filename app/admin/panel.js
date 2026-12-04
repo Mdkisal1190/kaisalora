@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, initialPlatformEarnings = [], stats }) {
+export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, initialPlatformEarnings = [], initialManualPayments = [], stats }) {
   const [creators, setCreators] = useState(initialCreators);
   const [products, setProducts] = useState(initialProducts);
   const [publishedProducts, setPublishedProducts] = useState(initialPublishedProducts);
+  const [manualPayments, setManualPayments] = useState(initialManualPayments);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
   const commissionByCurrency = initialPlatformEarnings.reduce((totals, item) => {
@@ -45,6 +46,22 @@ export default function AdminPanel({ initialCreators, initialProducts, initialPu
     } finally { setBusyId(""); }
   }
 
+  async function reviewManualPayment(id, decision) {
+    setBusyId(id); setMessage("");
+    try {
+      const { error } = await createClient().rpc("app_admin_review_manual_bkash_payment", {
+        p_submission_id: id,
+        p_decision: decision,
+        p_note: decision === "rejected" ? "Please contact support if you believe this was incorrect." : null
+      });
+      if (error) throw error;
+      setManualPayments(rows => rows.filter(row => row.id !== id));
+      setMessage("Manual payment " + decision + ". " + (decision === "approved" ? "The buyer can now download the product." : "The buyer can submit a corrected transaction ID."));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not review manual payment.");
+    } finally { setBusyId(""); }
+  }
+
   async function takeOffline(id) {
     setBusyId(id); setMessage("");
     try {
@@ -75,6 +92,13 @@ export default function AdminPanel({ initialCreators, initialProducts, initialPu
     </section>
     <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">LIVE CATALOGUE</div><h2>Published products</h2></div><span className="muted">{publishedProducts.length} shown</span></div>
       {!publishedProducts.length ? <div className="empty-state"><h3>No published products</h3><p>Approved products will appear here.</p></div> : <div className="admin-review-list">{publishedProducts.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.title}</h3><p>{row.description || "No description provided."}</p><strong>{row.currency || "USD"} {row.price}</strong></div><div className="admin-actions"><button className="secondary-button" disabled={!!busyId} onClick={()=>takeOffline(row.id)}>{busyId===row.id?"Saving…":"Take offline"}</button></div></article>)}</div>}
+    </section>
+    <section className="admin-review-section">
+      <div className="section-heading"><div><div className="eyebrow">MANUAL PAYMENT REVIEW</div><h2>bKash transactions</h2><p className="muted">Approve only after independently confirming the payment in the authorized business account.</p></div><span className="muted">{manualPayments.length} awaiting review</span></div>
+      {!manualPayments.length ? <div className="empty-state"><h3>No pending bKash payments</h3><p>Customer transaction submissions will appear here.</p></div> : <div className="admin-review-list">{manualPayments.map(row=><article className="admin-review-card" key={row.id}>
+        <div><h3>{row.product_title}</h3><p>Amount: <strong>{row.currency} {row.amount}</strong></p><p>Transaction ID: <strong>{row.transaction_id}</strong></p><span className="field-hint">Order: {row.order_id} · Customer: {row.customer_id}</span><span className="field-hint">Submitted: {new Date(row.created_at).toLocaleString()}</span></div>
+        <div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewManualPayment(row.id,"approved")}>{busyId===row.id?"Saving…":"Verify & approve"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewManualPayment(row.id,"rejected")}>Reject</button></div>
+      </article>)}</div>}
     </section>
   </section>;
 }
