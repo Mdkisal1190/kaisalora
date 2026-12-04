@@ -3,12 +3,18 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, stats }) {
+export default function AdminPanel({ initialCreators, initialProducts, initialPublishedProducts, initialPlatformEarnings = [], stats }) {
   const [creators, setCreators] = useState(initialCreators);
   const [products, setProducts] = useState(initialProducts);
   const [publishedProducts, setPublishedProducts] = useState(initialPublishedProducts);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
+  const commissionByCurrency = initialPlatformEarnings.reduce((totals, item) => {
+    const currency = (item.currency || "BDT").toUpperCase();
+    totals[currency] = (totals[currency] || 0) + Number(item.platform_fee || 0);
+    return totals;
+  }, {});
+  const formatCommission = (amount, currency) => new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount || 0);
 
   async function reviewCreator(id, status) {
     setBusyId(id); setMessage("");
@@ -57,6 +63,10 @@ export default function AdminPanel({ initialCreators, initialProducts, initialPu
   return <section className="admin-content">
     {message && <p className="form-message" role="status">{message}</p>}
     {stats && <div className="admin-stats">{[["Users",stats.users],["Creators",stats.creators],["Products",stats.products],["Pending",stats.pending],["Published",stats.published],["Paid orders",stats.paid_orders]].map(([label,value])=><article className="admin-stat" key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}</div>}
+    <section className="admin-review-section" aria-label="Platform commission">
+      <div className="section-heading"><div><div className="eyebrow">KAISALORA REVENUE</div><h2>Platform commission</h2><p className="muted">Recorded from verified paid orders. This is a ledger total, not a confirmed bank or bKash balance.</p></div></div>
+      {Object.keys(commissionByCurrency).length ? <div className="admin-stats">{Object.entries(commissionByCurrency).sort(([a],[b])=>a.localeCompare(b)).map(([currency,amount])=><article className="admin-stat" key={currency}><span>{currency} commission recorded</span><strong>{formatCommission(amount,currency)}</strong></article>)}</div> : <div className="empty-state"><p>No verified paid-sale commission has been recorded yet.</p></div>}
+    </section>
     <section className="admin-review-section"><div className="section-heading"><div><div className="eyebrow">CREATOR APPLICATIONS</div><h2>Waiting for approval</h2></div><span className="muted">{creators.length} pending</span></div>
       {!creators.length ? <div className="empty-state"><h3>No pending applications</h3><p>New creator applications will appear here.</p></div> : <div className="admin-review-list">{creators.map(row=><article className="admin-review-card" key={row.id}><div><h3>{row.store_name}</h3><p>{row.bio || "No introduction provided."}</p><span className="field-hint">User ID: {row.id}</span></div><div className="admin-actions"><button className="primary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"approved")}>{busyId===row.id?"Saving…":"Approve"}</button><button className="secondary-button" disabled={!!busyId} onClick={()=>reviewCreator(row.id,"rejected")}>Reject</button></div></article>)}</div>}
     </section>
