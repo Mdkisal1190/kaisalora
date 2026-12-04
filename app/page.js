@@ -47,7 +47,7 @@ export default async function Home() {
 
   return (
     <main className="home-page" style={{ "--site-primary": siteSettings?.primary_color || "#111827", "--site-accent": siteSettings?.accent_color || "#8B5CF6" }}>
-      <HomeHeader user={!!user} />
+      <HomeHeader user={!!user} siteName={siteSettings?.site_name || "KAISALORA"} logoUrl={siteSettings?.logo_url || ""} />
       {siteSettings?.announcement_text ? <div className="home-announcement" role="status">{siteSettings.announcement_text}</div> : null}
 
       <section className="hero home-hero">
@@ -134,7 +134,7 @@ export default async function Home() {
       </section>
 
       <footer className="home-footer">
-        <a className="logo" href="/">KAISALORA<span>.</span></a>
+        <a className="logo" href="/">{siteSettings?.logo_url ? <img src={siteSettings.logo_url} alt={siteSettings?.site_name || "KAISALORA"} style={{ maxHeight: 36, maxWidth: 180, objectFit: "contain" }} /> : <>{siteSettings?.site_name || "KAISALORA"}<span>.</span></>}</a>
         <p>{siteSettings?.tagline || "Create. Discover. Sell."}</p>
         <div><a href="/explore">Explore</a><a href="/creators">Creators</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
         <small>{siteSettings?.footer_text || `© 2026 ${siteSettings?.site_name || "KAISALORA"}. All rights reserved.`}</small>
