@@ -1,3 +1,6 @@
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
+
 export const metadata = {
   title: "Help & FAQ — KAISALORA",
   description: "Find answers about discovering, downloading and selling digital products on KAISALORA.",
@@ -21,18 +24,16 @@ const topics = [
       ["Can I download a paid product?", "Only after paid checkout is launched and the order is confirmed as paid. Do not treat a pending or failed payment as a completed purchase."],
     ],
   },
-  {
-    title: "Creators and listings",
-    items: [
-      ["How do I submit a product?", "Open Start selling, sign in, then use the Creator Workspace to enter the product details, choose a category and currency, and upload the customer file. A cover image is optional."],
-      ["What files can I upload?", "The current upload form accepts PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint and image files. The product file limit is 50 MB; an optional cover image can be up to 5 MB."],
-      ["When will my product appear in Explore?", "New listings and some changes go to admin review. Only approved and published products appear in the public marketplace."],
-      ["Can I edit a published product?", "Use your Creator Workspace to manage your catalogue and available cover options. Changes may require admin approval before appearing publicly."],
-    ],
-  },
 ];
 
-export default function HelpPage() {
+export default async function HelpPage() {
+  let settings = null;
+  if (isSupabaseConfigured) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("site_settings").select("support_email,whatsapp_number").eq("id", 1).maybeSingle();
+    settings = data || null;
+  }
+  const whatsappDigits = (settings?.whatsapp_number || "").replace(/\\D/g, "");
   return (
     <main className="page-shell">
       <header className="site-header">
@@ -52,6 +53,7 @@ export default function HelpPage() {
           <strong>Payment status</strong>
           <p>Paid online checkout is currently unavailable. You will not be charged on product pages while this notice is shown.</p>
         </div>
+        {(settings?.support_email || whatsappDigits) ? <section className="help-topic help-contact-settings"><div className="eyebrow">CONTACT SUPPORT</div><h2>Need more help?</h2><div className="help-support-links">{settings?.support_email ? <a href={`mailto:${settings.support_email}`}>Email: {settings.support_email}</a> : null}{whatsappDigits ? <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer">WhatsApp support</a> : null}</div></section> : null}
         {topics.map((topic, index) => (
           <section className="help-topic" key={topic.title}>
             <div className="eyebrow">0{index + 1}</div>
@@ -70,7 +72,7 @@ export default function HelpPage() {
 
       <footer className="home-footer">
         <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <p>Create. Discover. Sell.</p>
+        <p>KAISALORA digital shop.</p>
         <div><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
