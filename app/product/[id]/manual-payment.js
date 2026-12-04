@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ManualPayment({ productId, amount, currency, bkashNumber }) {
+export default function ManualPayment({ productId, amount, currency, bkashNumber, paymentInstructions = "" }) {
   const [orderId, setOrderId] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +73,7 @@ export default function ManualPayment({ productId, amount, currency, bkashNumber
     </> : <>
       <div className="checkout-instructions">
         <strong>Pay using the approved KAISALORA bKash business account</strong>
-        <p>Payment number: <strong>{bkashNumber}</strong></p>
+        <p>Payment number: <strong>{bkashNumber}</strong></p>\n        {paymentInstructions ? <p>{paymentInstructions}</p> : null}
         <p>Exact amount: <strong>{currency} {Number(amount).toLocaleString("en-BD", { maximumFractionDigits: 2 })}</strong></p>
         <p>Order: <strong>{orderId.slice(0, 8).toUpperCase()}</strong></p>
         <p>Complete the payment using the payment method supported by this business account. Keep your transaction ID.</p>
