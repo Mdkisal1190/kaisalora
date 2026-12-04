@@ -36,7 +36,7 @@ export default async function Home() {
         .order("created_at", { ascending: false })
         .limit(3),
       supabase.from("site_settings")
-        .select("announcement_text,hero_title,hero_description,tagline")
+        .select("announcement_text,hero_title,hero_description,tagline,site_name,logo_url,primary_color,accent_color,footer_text")
         .eq("id", 1)
         .maybeSingle(),
     ]);
@@ -46,7 +46,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="home-page">
+    <main className="home-page" style={{ "--site-primary": siteSettings?.primary_color || "#111827", "--site-accent": siteSettings?.accent_color || "#8B5CF6" }}>
       <HomeHeader user={!!user} />
       {siteSettings?.announcement_text ? <div className="home-announcement" role="status">{siteSettings.announcement_text}</div> : null}
 
@@ -54,7 +54,7 @@ export default async function Home() {
         <div className="hero-orbit hero-orbit-one" />
         <div className="hero-orbit hero-orbit-two" />
         <div className="hero-content">
-          <div className="hero-badge"><span /> THE GLOBAL DIGITAL MARKETPLACE</div>
+          <div className="hero-badge"><span /> {siteSettings?.site_name || "KAISALORA"} · THE GLOBAL DIGITAL MARKETPLACE</div>
           <h1>{siteSettings?.hero_title || "Good ideas deserve to go further."}</h1>
           <p>{siteSettings?.hero_description || "Discover useful digital products, find tools for your next idea, and share what you create with the world."}</p>
           <div className="hero-actions">
@@ -137,7 +137,7 @@ export default async function Home() {
         <a className="logo" href="/">KAISALORA<span>.</span></a>
         <p>{siteSettings?.tagline || "Create. Discover. Sell."}</p>
         <div><a href="/explore">Explore</a><a href="/creators">Creators</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
-        <small>© 2026 KAISALORA. All rights reserved.</small>
+        <small>{siteSettings?.footer_text || `© 2026 ${siteSettings?.site_name || "KAISALORA"}. All rights reserved.`}</small>
       </footer>
     </main>
   );
