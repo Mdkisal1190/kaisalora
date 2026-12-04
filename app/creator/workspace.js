@@ -35,7 +35,7 @@ function makeSlug(value) {
   return base + "-" + crypto.randomUUID().slice(0, 8);
 }
 
-export default function CreatorWorkspace({ categories, initialProducts, storeName, creatorProfile, userId }) {
+export default function CreatorWorkspace({ categories, initialProducts, initialEarnings = [], initialPayouts = [], storeName, creatorProfile, userId }) {
   const [products, setProducts] = useState(initialProducts);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -143,6 +143,15 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
 
   const publishedCount = products.filter(item => item.status === "published").length;
   const pendingCount = products.filter(item => item.status === "pending").length;
+  const moneyTotals = initialEarnings.reduce((totals, item) => {
+    const currency = (item.currency || "USD").toUpperCase();
+    totals[currency] ||= { pending: 0, available: 0, paid: 0 };
+    if (Object.prototype.hasOwnProperty.call(totals[currency], item.status)) {
+      totals[currency][item.status] += Number(item.creator_amount || 0);
+    }
+    return totals;
+  }, {});
+  const formatMoney = (amount, currency) => new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount || 0);
   function readableSize(bytes) {
     if (!Number.isFinite(bytes)) return "";
     return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / (1024 * 1024)).toFixed(1) + " MB";
@@ -168,6 +177,14 @@ export default function CreatorWorkspace({ categories, initialProducts, storeNam
       <article><span>ALL PRODUCTS</span><strong>{products.length}</strong><small>In your catalogue</small></article>
       <article><span>PUBLISHED</span><strong>{publishedCount}</strong><small>Visible in Explore</small></article>
       <article><span>UNDER REVIEW</span><strong>{pendingCount}</strong><small>Waiting for admin approval</small></article>
+    </section>
+
+    <section className="creator-earnings-panel" aria-label="Creator earnings">
+      <div className="creator-earnings-heading"><div><div className="eyebrow">YOUR REVENUE</div><h2>Earnings & payouts</h2><p>Creator earnings are recorded after verified paid orders. Payouts are not active yet.</p></div><span className="creator-commission-tag">10% platform fee</span></div>
+      {Object.keys(moneyTotals).length ? <div className="creator-earnings-grid">{Object.entries(moneyTotals).map(([currency, totals]) => <article className="creator-earnings-currency" key={currency}><strong>{currency}</strong><div><span>Pending</span><b>{formatMoney(totals.pending, currency)}</b></div><div><span>Available</span><b>{formatMoney(totals.available, currency)}</b></div><div><span>Paid out</span><b>{formatMoney(totals.paid, currency)}</b></div></article>)}</div> : <div className="creator-earnings-empty">No paid-sale earnings yet. Your earnings will appear here after a verified purchase.</div>}
+      <div className="creator-payout-history"><div className="creator-payout-title"><strong>Payout history</strong><span>${initialPayouts.length} records</span></div>
+        {initialPayouts.length ? <div className="creator-payout-list">{initialPayouts.map(item => <article key={item.id}><div><strong>{formatMoney(Number(item.amount), (item.currency || "USD").toUpperCase())}</strong><small>{new Date(item.requested_at).toLocaleDateString()}</small></div><span className={"status-pill status-" + item.status}>{item.status}</span></article>)}</div> : <p className="creator-earnings-empty">No payout records yet.</p>}
+      </div>
     </section>
 
     <section className="creator-guide">
