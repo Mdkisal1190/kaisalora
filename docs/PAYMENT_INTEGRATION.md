@@ -2,7 +2,7 @@
 
 ## Current state
 
-Paid checkout remains disabled. This repository does not contain gateway credentials, merchant approval, or a live payment endpoint. Do not collect money until a merchant account is approved and the full server-side flow has been tested.
+Only sandbox checkout is configured. The repository does not contain live merchant approval or live gateway credentials. Sandbox credentials are configured in the Cloudflare Worker environment; no real money can be collected. Do not collect money until a merchant account is approved and the full server-side flow has been tested.
 
 ## Intended first gateway
 
@@ -29,7 +29,7 @@ This migration has been applied to the connected Supabase project. The verified-
 
 ## Backend endpoint implementation status
 
-- `POST /api/payments/sslcommerz/create`: implemented as a sandbox-only route; requires an authenticated buyer, reads the published product price from Supabase, and creates a pending order through restricted database RPCs.
+- `POST /api/payments/sslcommerz/create`: implemented as a sandbox-only route using `https://sandbox.sslcommerz.com/gwprocess/v4/api.php` (the official v4 sandbox initiation endpoint); requires an authenticated buyer, reads the published product price from Supabase, and creates a pending order through restricted database RPCs.
 - `POST /api/payments/sslcommerz/ipn`: implemented as a sandbox-only route; validates directly with the provider API, checks transaction ID, amount, currency and risk level, then records the notification and marks the order paid through the service-role-only RPC.
 - Return, cancel and fail handlers: implemented as display-only handlers; they never mark an order paid.
 
