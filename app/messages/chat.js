@@ -2,23 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+
 export default function Chat({ conversationId, currentUserId, otherName, otherAvatar, initialMessages, isCreator }) {
-  const router = useRouter();
   const [messages, setMessages] = useState(initialMessages || []);
   const [draft, setDraft] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [blocked, setBlocked] = useState(false);
   const bottom = useRef(null);
+  const fileInput = useRef(null);
   const supabaseRef = useRef(null);
 
   async function refreshMessages(client) {
-    const { data, error } = await client.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at")
+    const { data, error } = await client.from("messages")
+      .select("id,conversation_id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_mime,attachment_size")
       .eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(300);
-    if (!error && data) setMessages(data);
+    if (error || !data) return;
+    const withLinks = await Promise.all(data.map(async (message) => {
+      if (!message.attachment_path) return message;
+      const { data: signed } = await client.storage.from("message-attachments").createSignedUrl(message.attachment_path, 3600);
+      return { ...message, attachment_url: signed?.signedUrl || null };
+    }));
+    setMessages(withLinks);
   }
 
   useEffect(() => {
@@ -36,19 +46,68 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
+  function chooseFile(event) {
+    const file = event.target.files?.[0] || null;
+    if (!file) return;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setNotice("Sirf JPG, PNG, WEBP image ya PDF bhej sakte ho.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > MAX_ATTACHMENT_SIZE) {
+      setNotice("File 10 MB se chhoti honi chahiye.");
+      event.target.value = "";
+      return;
+    }
+    setNotice("");
+    setSelectedFile(file);
+  }
+
   async function send(event) {
     event.preventDefault();
     const body = draft.trim();
-    if (!body || busy || blocked) return;
+    if ((!body && !selectedFile) || busy || blocked) return;
     if (body.length > 5000) { setNotice("Message 5,000 characters se chhota rakho."); return; }
     setBusy(true); setNotice("");
     const client = supabaseRef.current || createClient();
     const { data: { user } } = await client.auth.getUser();
-    if (!user || user.id !== currentUserId) { setNotice("Please sign in again."); setBusy(false); return; }
-    const { error } = await client.from("messages").insert({ conversation_id: conversationId, sender_id: user.id, body });
-    if (error) setNotice(error.message || "Message send nahi hua.");
-    else { setDraft(""); await refreshMessages(client); }
-    setBusy(false);
+    if (!user || user.id !== currentUserId) {
+      setNotice("Please sign in again."); setBusy(false); return;
+    }
+
+    let attachment = null;
+    let uploadedPath = null;
+    try {
+      if (selectedFile) {
+        const ext = selectedFile.type === "image/jpeg" ? "jpg" :
+          selectedFile.type === "image/png" ? "png" :
+          selectedFile.type === "image/webp" ? "webp" : "pdf";
+        uploadedPath = conversationId + "/" + user.id + "/" + crypto.randomUUID() + "." + ext;
+        const { error: uploadError } = await client.storage.from("message-attachments")
+          .upload(uploadedPath, selectedFile, { contentType: selectedFile.type, upsert: false });
+        if (uploadError) throw uploadError;
+        attachment = {
+          attachment_path: uploadedPath,
+          attachment_name: selectedFile.name.slice(0, 240),
+          attachment_mime: selectedFile.type,
+          attachment_size: selectedFile.size
+        };
+      }
+      const { error } = await client.from("messages").insert({
+        conversation_id: conversationId,
+        sender_id: user.id,
+        body: body || "Attachment",
+        ...(attachment || {})
+      });
+      if (error) throw error;
+      setDraft("");
+      setSelectedFile(null);
+      if (fileInput.current) fileInput.current.value = "";
+      await refreshMessages(client);
+    } catch (e) {
+      if (uploadedPath) await client.storage.from("message-attachments").remove([uploadedPath]);
+      setNotice(e?.message || "Message send nahi hua.");
+    } finally { setBusy(false); }
   }
 
   async function blockUser() {
@@ -77,12 +136,25 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
       <div className="chat-messages">
         {!messages.length && <div className="chat-empty"><strong>Start the conversation</strong><p>Introduce yourself and ask your question.</p></div>}
         {messages.map(message => <article className={"chat-bubble " + (message.sender_id === currentUserId ? "mine" : "theirs")} key={message.id}>
-          <p>{message.body}</p><div className="chat-message-meta"><time>{new Date(message.created_at).toLocaleString()}</time>{message.sender_id === currentUserId ? <span>{message.read_at ? "Seen" : "Sent"}</span> : <button type="button" onClick={() => reportMessage(message.id)}>Report</button>}</div>
+          {message.body !== "Attachment" && <p>{message.body}</p>}
+          {message.attachment_path && <div className="chat-attachment">
+            {message.attachment_mime?.startsWith("image/") && message.attachment_url && <a href={message.attachment_url} target="_blank" rel="noreferrer"><img src={message.attachment_url} alt={message.attachment_name || "Shared image"} /></a>}
+            <div className="chat-attachment-info"><span>📎 {message.attachment_name || "Attachment"}</span><small>{Math.max(1, Math.round((message.attachment_size || 0) / 1024))} KB</small>{message.attachment_url ? <a href={message.attachment_url} target="_blank" rel="noreferrer" download={message.attachment_name || undefined}>Open / Download</a> : <small>File unavailable</small>}</div>
+          </div>}
+          <div className="chat-message-meta"><time>{new Date(message.created_at).toLocaleString()}</time>{message.sender_id === currentUserId ? <span>{message.read_at ? "Seen" : "Sent"}</span> : <button type="button" onClick={() => reportMessage(message.id)}>Report</button>}</div>
         </article>)}
         <div ref={bottom} />
       </div>
       {notice && <p className="chat-notice" role="status">{notice}</p>}
-      <form className="chat-compose" onSubmit={send}><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={2} maxLength={5000} placeholder={blocked ? "You blocked this user." : "Write a message…"} disabled={blocked || busy} /><button className="primary-button" disabled={blocked || busy || !draft.trim()}>{busy ? "Sending…" : "Send message"}</button></form>
+      <form className="chat-compose chat-compose-attachments" onSubmit={send}>
+        <div className="chat-compose-tools">
+          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={chooseFile} disabled={blocked || busy} />
+          {selectedFile && <span className="chat-selected-file">{selectedFile.name} <button type="button" onClick={() => { setSelectedFile(null); if (fileInput.current) fileInput.current.value = ""; }}>Remove</button></span>}
+          <small>JPG, PNG, WEBP, PDF · Max 10 MB</small>
+        </div>
+        <textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={2} maxLength={5000} placeholder={blocked ? "You blocked this user." : "Write a message…"} disabled={blocked || busy} />
+        <button className="primary-button" disabled={blocked || busy || (!draft.trim() && !selectedFile)}>{busy ? "Sending…" : "Send"}</button>
+      </form>
     </section>
   </main>;
 }
