@@ -805,3 +805,22 @@ footer {
 .creator-payout-list article strong{font-size:12px;color:#eee9ff}
 .creator-payout-list article small{font-size:10px;color:#858b9b}
 @media(max-width:700px){.creator-earnings-panel{margin:0 5% 22px;padding:18px}.creator-earnings-heading{flex-direction:column}.creator-earnings-heading h2{font-size:22px}.creator-earnings-grid{grid-template-columns:1fr}.creator-payout-list article{align-items:flex-start}}
+
+
+/* Fiverr-style creator profile additions */
+.creator-avatar-editor{display:flex;align-items:center;gap:18px;padding:18px;border:1px solid #ffffff1c;border-radius:16px;background:#090d18}
+.creator-avatar-editor>img,.creator-avatar-editor>span{width:92px;height:92px;flex:0 0 92px;border-radius:50%;object-fit:cover;border:2px solid #a78bfa66}
+.creator-avatar-editor>span{display:grid;place-items:center;background:radial-gradient(circle,#7045b9,#1a1730);font-size:34px;font-weight:900;color:#ddd6fe}
+.creator-avatar-editor>div{display:grid;gap:7px}
+.creator-avatar-editor small{color:#9ca3af;font-size:11px}
+.creator-avatar-picker{position:relative;display:inline-flex!important;width:max-content;align-items:center;padding:9px 14px;border-radius:20px;background:#8b5cf6;color:#fff!important;font-size:12px!important;font-weight:700;cursor:pointer}
+.creator-avatar-picker input{position:absolute;width:1px!important;height:1px;opacity:0;overflow:hidden}
+.creator-profile-form>label small{color:#9ca3af;font-weight:400}
+.creator-public-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.creator-public-meta span,.creator-public-skills>div>span{padding:7px 11px;border:1px solid #ffffff20;border-radius:20px;background:#ffffff08;color:#cbd5e1;font-size:11px}
+.creator-public-skills{display:grid;gap:10px;margin-top:20px}
+.creator-public-skills>strong{font-size:12px;color:#e2e8f0}
+.creator-public-skills>div{display:flex;flex-wrap:wrap;gap:8px}
+.creator-public-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}
+.creator-public-avatar>img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media(max-width:700px){.creator-avatar-editor{align-items:flex-start}.creator-avatar-editor>img,.creator-avatar-editor>span{width:76px;height:76px;flex-basis:76px}.creator-public-meta{gap:7px}.creator-public-links{gap:12px}}
