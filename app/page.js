@@ -25,31 +25,38 @@ export const metadata = {
 export default async function Home() {
   let user = null;
   let products = [];
+  let siteSettings = null;
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const [{ data: authData }, { data }] = await Promise.all([
+    const [{ data: authData }, { data }, { data: settings }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from("products")
         .select("id,title,description,price,currency,thumbnail_url")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(3),
+      supabase.from("site_settings")
+        .select("announcement_text,hero_title,hero_description,tagline")
+        .eq("id", 1)
+        .maybeSingle(),
     ]);
     user = authData?.user || null;
     products = data || [];
+    siteSettings = settings || null;
   }
 
   return (
     <main className="home-page">
       <HomeHeader user={!!user} />
+      {siteSettings?.announcement_text ? <div className="home-announcement" role="status">{siteSettings.announcement_text}</div> : null}
 
       <section className="hero home-hero">
         <div className="hero-orbit hero-orbit-one" />
         <div className="hero-orbit hero-orbit-two" />
         <div className="hero-content">
           <div className="hero-badge"><span /> THE GLOBAL DIGITAL MARKETPLACE</div>
-          <h1>Good ideas<br />deserve to <span>go further.</span></h1>
-          <p>Discover useful digital products, find tools for your next idea, and share what you create with the world.</p>
+          <h1>{siteSettings?.hero_title || "Good ideas deserve to go further."}</h1>
+          <p>{siteSettings?.hero_description || "Discover useful digital products, find tools for your next idea, and share what you create with the world."}</p>
           <div className="hero-actions">
             <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
             <a className="secondary-button" href="/sell">Start selling</a>
@@ -128,7 +135,7 @@ export default async function Home() {
 
       <footer className="home-footer">
         <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <p>Create. Discover. Sell.</p>
+        <p>{siteSettings?.tagline || "Create. Discover. Sell."}</p>
         <div><a href="/explore">Explore</a><a href="/creators">Creators</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
