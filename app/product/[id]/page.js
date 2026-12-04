@@ -71,7 +71,7 @@ export default async function ProductPage({ params }) {
 
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
-          : <div className="product-checkout-panel"><div><strong>Manual bKash payment</strong><small>Submit your transaction ID. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={siteSettings?.bkash_number || ""} paymentInstructions={siteSettings?.payment_instructions || ""} /></div>}
+          : <div className="product-checkout-panel"><div><strong>Manual mobile-wallet payment</strong><small>Choose bKash or Nagad where configured. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={siteSettings?.bkash_number || ""} nagadNumber={siteSettings?.nagad_number || ""} paymentInstructions={siteSettings?.payment_instructions || ""} /></div>}
 
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
