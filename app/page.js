@@ -13,13 +13,13 @@ const categories = [
 
 const features = [
   { number: "01", title: "Discover", description: "Find practical digital resources for your next project." },
-  { number: "02", title: "Create", description: "Package your knowledge and creativity into useful products." },
-  { number: "03", title: "Sell", description: "Build your creator space and share your work with the world." },
+  { number: "02", title: "Create", description: "Explore carefully selected digital resources from KAISALORA." },
+  { number: "03", title: "Sell", description: "Get useful digital downloads for your work and ideas." },
 ];
 
 export const metadata = {
   title: "KAISALORA — Create. Discover. Sell.",
-  description: "Discover useful digital products and share what you create with the world.",
+  description: "Discover useful digital products from the KAISALORA store.",
 };
 
 export default async function Home() {
@@ -59,7 +59,7 @@ export default async function Home() {
           <p>{siteSettings?.hero_description || "Discover useful digital products, find tools for your next idea, and share what you create with the world."}</p>
           <div className="hero-actions">
             <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
-            <a className="secondary-button" href="/sell">Start selling</a>
+            
           </div>
           <div className="hero-proof"><span>CREATE</span><i /> <span>DISCOVER</span><i /> <span>SELL</span></div>
         </div>
@@ -136,7 +136,7 @@ export default async function Home() {
       <footer className="home-footer">
         <a className="logo" href="/">{siteSettings?.logo_url ? <img src={siteSettings.logo_url} alt={siteSettings?.site_name || "KAISALORA"} style={{ maxHeight: 36, maxWidth: 180, objectFit: "contain" }} /> : <>{siteSettings?.site_name || "KAISALORA"}<span>.</span></>}</a>
         <p>{siteSettings?.tagline || "Create. Discover. Sell."}</p>
-        <div><a href="/explore">Explore</a><a href="/creators">Creators</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+        <div><a href="/explore">Explore</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
         <small>{siteSettings?.footer_text || `© 2026 ${siteSettings?.site_name || "KAISALORA"}. All rights reserved.`}</small>
       </footer>
     </main>
