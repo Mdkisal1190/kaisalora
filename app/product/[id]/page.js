@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
-import PaidCheckoutButton from "./paid-checkout-button";
+import ManualPayment from "./manual-payment";
 import StartConversationButton from "@/app/messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }) {
 
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
-          : <div className="product-checkout-panel"><div><strong>Secure sandbox checkout</strong><small>Test the checkout flow. No real payment will be taken.</small></div><PaidCheckoutButton productId={product.id} /></div>}
+          : <div className="product-checkout-panel"><div><strong>Manual bKash payment</strong><small>Submit your transaction ID. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={process.env.NEXT_PUBLIC_KAISALORA_BKASH_NUMBER || ""} /></div>}
 
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
