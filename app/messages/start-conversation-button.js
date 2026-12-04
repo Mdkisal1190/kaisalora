@@ -8,7 +8,7 @@ export default function StartConversationButton({ creatorId, currentUserId }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (!currentUserId || currentUserId === creatorId) return null;
+  if (currentUserId === creatorId) return null;
 
   async function start() {
     setBusy(true); setError("");
