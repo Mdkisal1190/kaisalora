@@ -12,11 +12,13 @@ export default async function CreatorPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/creator");
 
-  const [{ data: profile }, { data: application }, { data: categories }, { data: products }] = await Promise.all([
+  const [{ data: profile }, { data: application }, { data: categories }, { data: products }, { data: earnings }, { data: payouts }] = await Promise.all([
     supabase.from("profiles").select("role,display_name").eq("id", user.id).maybeSingle(),
     supabase.from("creators").select("id,application_status,store_name,bio,website,avatar_url,is_verified").eq("id", user.id).maybeSingle(),
     supabase.from("categories").select("id,name").order("sort_order", { ascending: true }),
-    supabase.from("products").select("id,title,status,price,currency,created_at,thumbnail_url").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30)
+    supabase.from("products").select("id,title,status,price,currency,created_at,thumbnail_url").eq("seller_id", user.id).order("created_at", { ascending: false }).limit(30),
+    supabase.from("creator_earnings").select("id,creator_amount,currency,status,created_at").eq("creator_id", user.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("creator_payouts").select("id,amount,currency,status,requested_at,processed_at").eq("creator_id", user.id).order("requested_at", { ascending: false }).limit(50)
   ]);
 
   if (!["creator", "admin"].includes(profile?.role || "")) {
@@ -29,6 +31,8 @@ export default async function CreatorPage() {
   return <CreatorWorkspace
     categories={categories || []}
     initialProducts={products || []}
+    initialEarnings={earnings || []}
+    initialPayouts={payouts || []}
     storeName={application?.store_name || profile?.display_name || "My store"}
     creatorProfile={application || { store_name: profile?.display_name || "My store", bio: "", website: "", avatar_url: null, is_verified: false }}
     userId={user.id}
