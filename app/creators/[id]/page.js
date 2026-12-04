@@ -16,16 +16,19 @@ export default async function CreatorPublicProfilePage({ params }) {
   if (!isSupabaseConfigured) return <main className="page-shell"><section className="empty-state"><h1>Creator profiles are being prepared</h1><Link href="/">Back home</Link></section></main>;
   const supabase = await createClient();
   const [{ data: creator }, { data: products }] = await Promise.all([
-    supabase.from("creators").select("id,store_name,bio,website,avatar_url,is_verified").eq("id", id).eq("application_status", "approved").maybeSingle(),
+    supabase.from("creators").select("id,store_name,bio,website,avatar_url,is_verified,skills,country,portfolio_url,created_at").eq("id", id).eq("application_status", "approved").maybeSingle(),
     supabase.from("products").select("id,title,description,price,currency,thumbnail_url").eq("seller_id", id).eq("status", "published").order("created_at", { ascending: false }).limit(60)
   ]);
   if (!creator) notFound();
-  const safeWebsite = (() => {
+  const safeLink = value => {
     try {
-      const parsed = new URL(creator.website);
+      const parsed = new URL(value);
       return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
     } catch { return null; }
-  })();
+  };
+  const website = safeLink(creator.website);
+  const portfolio = safeLink(creator.portfolio_url);
+  const memberSince = creator.created_at ? new Date(creator.created_at).toLocaleDateString("en", { month: "long", year: "numeric" }) : null;
 
   return (
     <main className="page-shell creator-public-page">
@@ -35,12 +38,20 @@ export default async function CreatorPublicProfilePage({ params }) {
         <Link className="login-button" href="/dashboard">My account</Link>
       </header>
       <section className="creator-public-hero">
-        <div className="creator-public-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" /> : <span>{(creator.store_name || "K").slice(0,1).toUpperCase()}</span>}</div>
+        <div className="creator-public-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt={creator.store_name + " profile"} /> : <span>{(creator.store_name || "K").slice(0,1).toUpperCase()}</span>}</div>
         <div className="creator-public-copy">
           <div className="eyebrow">KAISALORA CREATOR</div>
           <h1>{creator.store_name || "KAISALORA Creator"}{creator.is_verified && <span className="creator-verified">Verified</span>}</h1>
           <p>{creator.bio || "This creator shares practical digital resources on KAISALORA."}</p>
-          {safeWebsite && <a className="creator-website-link" href={safeWebsite} target="_blank" rel="noopener noreferrer">Visit website ↗</a>}
+          <div className="creator-public-meta">
+            {creator.country && <span>{creator.country}</span>}
+            {memberSince && <span>Member since {memberSince}</span>}
+          </div>
+          {creator.skills?.length > 0 && <div className="creator-public-skills"><strong>Skills</strong><div>{creator.skills.map(skill => <span key={skill}>{skill}</span>)}</div></div>}
+          <div className="creator-public-links">
+            {website && <a className="creator-website-link" href={website} target="_blank" rel="noopener noreferrer">Visit website ↗</a>}
+            {portfolio && <a className="creator-website-link" href={portfolio} target="_blank" rel="noopener noreferrer">View portfolio ↗</a>}
+          </div>
         </div>
       </section>
       <section className="creator-public-products">
