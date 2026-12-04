@@ -100,7 +100,7 @@ export async function POST(request) {
 
   let gateway;
   try {
-    const response = await fetch("https://sandbox.sslcommerz.com/gwprocess/v4/api.php", {
+    const response = await fetch("https://sandbox-gw.sslcommerz.com/gwprocess/v4/api.php", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: form,
