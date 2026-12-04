@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 
-export default function HomeHeader({ user }) {
+export default function HomeHeader({ user, siteName = "KAISALORA", logoUrl = "" }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header home-header">
-      <a className="logo" href="/" onClick={closeMenu}>KAISALORA<span>.</span></a>
+      <a className="logo" href="/" onClick={closeMenu}>{logoUrl ? <img src={logoUrl} alt={siteName} style={{ maxHeight: 36, maxWidth: 180, objectFit: "contain" }} /> : <>{siteName}<span>.</span></>}</a>
       <nav id="home-mobile-navigation" className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
         <a href="/explore" onClick={closeMenu}>Explore</a>
         <a href="/creators" onClick={closeMenu}>Creators</a>
