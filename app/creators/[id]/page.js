@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import StartConversationButton from "@/app/messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -15,9 +16,10 @@ export default async function CreatorPublicProfilePage({ params }) {
   const { id } = await params;
   if (!isSupabaseConfigured) return <main className="page-shell"><section className="empty-state"><h1>Creator profiles are being prepared</h1><Link href="/">Back home</Link></section></main>;
   const supabase = await createClient();
-  const [{ data: creator }, { data: products }] = await Promise.all([
+  const [{ data: creator }, { data: products }, { data: { user } }] = await Promise.all([
     supabase.from("creators").select("id,store_name,bio,website,avatar_url,is_verified,skills,country,portfolio_url,created_at").eq("id", id).eq("application_status", "approved").maybeSingle(),
-    supabase.from("products").select("id,title,description,price,currency,thumbnail_url").eq("seller_id", id).eq("status", "published").order("created_at", { ascending: false }).limit(60)
+    supabase.from("products").select("id,title,description,price,currency,thumbnail_url").eq("seller_id", id).eq("status", "published").order("created_at", { ascending: false }).limit(60),
+    supabase.auth.getUser()
   ]);
   if (!creator) notFound();
   const safeLink = value => {
@@ -34,7 +36,7 @@ export default async function CreatorPublicProfilePage({ params }) {
     <main className="page-shell creator-public-page">
       <header className="site-header">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-        <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href="/sell">Sell</Link></nav>
+        <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell</Link></nav>
         <Link className="login-button" href="/dashboard">My account</Link>
       </header>
       <section className="creator-public-hero">
@@ -48,6 +50,7 @@ export default async function CreatorPublicProfilePage({ params }) {
             {memberSince && <span>Member since {memberSince}</span>}
           </div>
           {creator.skills?.length > 0 && <div className="creator-public-skills"><strong>Skills</strong><div>{creator.skills.map(skill => <span key={skill}>{skill}</span>)}</div></div>}
+          <div className="creator-public-actions"><StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} /></div>
           <div className="creator-public-links">
             {website && <a className="creator-website-link" href={website} target="_blank" rel="noopener noreferrer">Visit website ↗</a>}
             {portfolio && <a className="creator-website-link" href={portfolio} target="_blank" rel="noopener noreferrer">View portfolio ↗</a>}
