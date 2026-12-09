@@ -24,7 +24,21 @@ export default async function ExplorePage() {
     ]);
     signedIn = Boolean(user);
     if (error) unavailable = true;
-    else products = data || [];
+    else {
+      const rows = data || [];
+      const coverPaths = [...new Set(rows.map(product => product.cover_image_path).filter(Boolean))];
+      let coverByPath = new Map();
+      if (coverPaths.length) {
+        const { data: signedCovers } = await supabase.storage
+          .from("kaisalvora-media")
+          .createSignedUrls(coverPaths, 3600);
+        coverByPath = new Map((signedCovers || []).map(item => [item.path, item.signedUrl]));
+      }
+      products = rows.map(product => ({
+        ...product,
+        cover_url: product.cover_image_path ? coverByPath.get(product.cover_image_path) || null : null,
+      }));
+    }
   } else unavailable = true;
 
   return (
@@ -46,7 +60,7 @@ export default async function ExplorePage() {
       {unavailable ? (
         <section className="empty-state"><h2>Marketplace is being prepared</h2><p>Product browsing will appear here when the marketplace database is connected.</p></section>
       ) : products.length === 0 ? (
-        <section className="empty-state"><h2>New ideas are coming</h2><p>No published products yet. Check back soon.</p><Link className="primary-button" href="/sell">Become a creator</Link></section>
+        <section className="empty-state"><h2>New ideas are coming</h2><p>No published products yet. Check back soon.</p><Link className="primary-button" href="/sell">Learn about selling</Link></section>
       ) : (
         <div className="explore-catalogue">
           <ExploreBrowser products={products} />
