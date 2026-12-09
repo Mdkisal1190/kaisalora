@@ -61,7 +61,6 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
       const { error } = await client.from("products").update({
         status,
         published_at: status === "published" ? new Date().toISOString() : null,
-        rejection_reason: status === "rejected" ? "Please review the product details and resubmit." : null
       }).eq("id", id);
       if (error) throw error;
       setProducts(rows => rows.filter(row => row.id !== id));
