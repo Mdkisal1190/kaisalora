@@ -50,8 +50,8 @@ export default function ExploreBrowser({ products }) {
           {visible.map((product) => (
             <Link className="product-card explore-product-card" href={`/product/${product.id}`} key={product.id}>
               <div className="product-card-media">
-                {product.thumbnail_url
-                  ? <img src={product.thumbnail_url} alt={product.title + " cover"} loading="lazy" />
+                {product.cover_url
+                  ? <img src={product.cover_url} alt={product.title + " cover"} loading="lazy" />
                   : <div className="product-art"><span>K.</span><small>KAISALORA DIGITAL PRODUCT</small></div>}
                 <span className="explore-card-tag">DIGITAL DOWNLOAD</span>
               </div>
