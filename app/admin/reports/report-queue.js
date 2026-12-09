@@ -18,14 +18,16 @@ export default function ProductReportQueue({ initialReports = [] }) {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!user) throw new Error("Admin session expired. Please sign in again.");
-      const { error } = await supabase.from("product_reports").update({
-        status,
-        admin_note: note.trim() || null,
-        reviewed_by: user.id,
+      const { error: statusError } = await supabase.from("product_reports").update({ status }).eq("id", report.id);
+      if (statusError) throw statusError;
+      const { error: reviewError } = await supabase.from("product_report_reviews").upsert({
+        report_id: report.id,
+        review_note: note.trim() || null,
+        reviewer_id: user.id,
         reviewed_at: new Date().toISOString(),
-      }).eq("id", report.id);
-      if (error) throw error;
-      setReports(rows => rows.map(row => row.id === report.id ? { ...row, status, admin_note: note.trim() || null } : row));
+      }, { onConflict: "report_id" });
+      if (reviewError) throw reviewError;
+      setReports(rows => rows.map(row => row.id === report.id ? { ...row, status, review_note: note.trim() || "" } : row));
       setMessage("Report status updated.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not update this report.");
@@ -53,7 +55,7 @@ export default function ProductReportQueue({ initialReports = [] }) {
 
 function ReportCard({ report, busy, disabled, onSave }) {
   const [status, setStatus] = useState(report.status);
-  const [note, setNote] = useState(report.admin_note || "");
+  const [note, setNote] = useState(report.review_note || "");
   return (
     <article className="admin-review-card">
       <div>
