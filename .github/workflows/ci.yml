@@ -16,6 +16,10 @@ on:
       - cloudflare-opennext-setup
       - kaisalora-safety-fixes
       - kaisalora-marketplace-pages
+      - buyer-schema-compatibility
+      - live-schema-homepage-assets
+      - launch-and-android-readiness
+      - integration/live-schema-homepage-assets-clean
 
 permissions:
   contents: read
