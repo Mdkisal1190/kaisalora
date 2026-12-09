@@ -36,7 +36,7 @@ export default async function ProductPage({ params }) {
   return <main className="page-shell product-page">
     <header className="site-header product-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
-      <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
+      <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link><Link href="/trust">Trust &amp; Safety</Link></nav>
       {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={`/login?next=${encodeURIComponent("/product/" + id)}`}>Sign in</Link>}
     </header>
     <div className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/explore">Explore</Link><span>/</span><span>{product.title}</span></div>
@@ -64,6 +64,6 @@ export default async function ProductPage({ params }) {
       </div>
     </section>
     <section className="product-trust-strip"><div><strong>CREATE.</strong><span>Tools for your next idea.</span></div><div><strong>DISCOVER.</strong><span>Find practical digital resources.</span></div><div><strong>SELL.</strong><span>Share your work with the world.</span></div></section>
-    <footer className="product-page-footer"><Link className="logo" href="/">KAISALORA<span>.</span></Link><span>Create. Discover. Sell.</span><Link href="/explore">Explore marketplace ↗</Link></footer>
+    <footer className="product-page-footer"><Link className="logo" href="/">KAISALORA<span>.</span></Link><span>Create. Discover. Sell.</span><Link href="/trust">Trust &amp; Safety</Link><Link href="/explore">Explore marketplace ↗</Link></footer>
   </main>;
 }
