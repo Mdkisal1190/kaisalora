@@ -35,6 +35,9 @@ jobs:
           test -n "$FIXTURE_MIGRATION"
           cp "$GITHUB_WORKSPACE/tests/security-definer/fixture.sql" "$FIXTURE_MIGRATION"
 
+          # Supabase CLI migration filenames have one-second timestamp precision.
+          # Ensure the second migration receives a distinct timestamp.
+          sleep 2
           supabase migration new security_definer_hardening_proposal
           PATCH_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_security_definer_hardening_proposal.sql' -print -quit)"
           test -n "$PATCH_MIGRATION"
@@ -58,10 +61,10 @@ jobs:
           set -a
           source "$RUNNER_TEMP/supabase-local.env"
           set +a
-          test -n "\${DB_URL:-}"
+          test -n "${DB_URL:-}"
           psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/tests/security-definer/assertions.sql"
 
-      - name: Stop disposable local Supabase stack
+      - name: Stop disposable Supabase stack
         if: always()
         run: |
           if [ -d "$RUNNER_TEMP/kaisalora-supabase-test" ]; then
