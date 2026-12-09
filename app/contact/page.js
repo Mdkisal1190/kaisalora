@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Contact — KAISALORA",
-  description: "Contact KAISALORA support about accounts, downloads and creator listings.",
+  description: "Contact KAISALORA support about accounts, downloads and marketplace questions.",
 };
 
 const topics = [
@@ -11,14 +11,14 @@ const topics = [
     action: "Open my account",
   },
   {
-    title: "Creator listings",
-    detail: "Visit Creator Workspace to review your submitted products and their current status.",
-    href: "/creator",
-    action: "Open Creator Workspace",
+    title: "Creator applications",
+    detail: "Public creator registration and product uploads are not open yet. Read the current selling status before preparing an application.",
+    href: "/sell",
+    action: "View selling status",
   },
   {
     title: "General questions",
-    detail: "Check the Help & FAQ page for answers about browsing, free claims, downloads and product submissions.",
+    detail: "Check the Help & FAQ page for current information about browsing, accounts, downloads and marketplace availability.",
     href: "/help",
     action: "Read Help & FAQ",
   },
@@ -58,7 +58,7 @@ export default function ContactPage() {
             </article>
             <article className="help-question">
               <h2>Email support</h2>
-              <p>Send us details about your account, purchase or creator listing by email.</p>
+              <p>Send us details about your account, purchase or marketplace question by email.</p>
               <a className="text-link" href={emailUrl}>Email KAISALORA ↗</a>
               <p><strong>mdayas9269@gmail.com</strong></p>
             </article>
