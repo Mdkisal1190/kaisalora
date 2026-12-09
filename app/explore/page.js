@@ -17,7 +17,7 @@ export default async function ExplorePage() {
     const [{ data: { user } }, { data, error }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from("products")
-        .select("id,title,description,price,currency,cover_image_path")
+        .select("id,title,description,price,currency,thumbnail_url")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(60)
@@ -25,19 +25,7 @@ export default async function ExplorePage() {
     signedIn = Boolean(user);
     if (error) unavailable = true;
     else {
-      const rows = data || [];
-      const coverPaths = [...new Set(rows.map(product => product.cover_image_path).filter(Boolean))];
-      let coverByPath = new Map();
-      if (coverPaths.length) {
-        const { data: signedCovers } = await supabase.storage
-          .from("kaisalvora-media")
-          .createSignedUrls(coverPaths, 3600);
-        coverByPath = new Map((signedCovers || []).map(item => [item.path, item.signedUrl]));
-      }
-      products = rows.map(product => ({
-        ...product,
-        cover_url: product.cover_image_path ? coverByPath.get(product.cover_image_path) || null : null,
-      }));
+      products = (data || []).map(product => ({ ...product, cover_url: product.thumbnail_url || null }));
     }
   } else unavailable = true;
 
