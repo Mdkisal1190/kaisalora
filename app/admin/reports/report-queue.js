@@ -18,17 +18,32 @@ export default function ProductReportQueue({ initialReports = [] }) {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!user) throw new Error("Admin session expired. Please sign in again.");
-      const { error: statusError } = await supabase.from("product_reports").update({ status }).eq("id", report.id);
+
+      const { data: updatedReport, error: statusError } = await supabase
+        .from("product_reports")
+        .update({ status })
+        .eq("id", report.id)
+        .select("id,status")
+        .maybeSingle();
       if (statusError) throw statusError;
+      if (!updatedReport) throw new Error("Report status was not changed. Check administrator access and try again.");
+
+      setReports(rows => rows.map(row => row.id === report.id ? { ...row, status } : row));
+
       const { error: reviewError } = await supabase.from("product_report_reviews").upsert({
         report_id: report.id,
         review_note: note.trim() || null,
         reviewer_id: user.id,
         reviewed_at: new Date().toISOString(),
-      }, { onConflict: "report_id" });
-      if (reviewError) throw reviewError;
+      }, { onConflict: "report_id" }).select("report_id").single();
+
+      if (reviewError) {
+        setMessage("Status was saved, but the private review note was not saved. Please retry the note. " + reviewError.message);
+        return;
+      }
+
       setReports(rows => rows.map(row => row.id === report.id ? { ...row, status, review_note: note.trim() || "" } : row));
-      setMessage("Report status updated.");
+      setMessage("Report status and private review note saved.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not update this report.");
     } finally {
