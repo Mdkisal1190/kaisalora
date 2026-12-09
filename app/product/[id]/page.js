@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
+import ProductReportForm from "./report-form";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -63,6 +64,7 @@ export default async function ProductPage({ params }) {
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
     </section>
+    <ProductReportForm productId={product.id} productTitle={product.title} signedIn={!!user} />
     <section className="product-trust-strip"><div><strong>CREATE.</strong><span>Tools for your next idea.</span></div><div><strong>DISCOVER.</strong><span>Find practical digital resources.</span></div><div><strong>SELL.</strong><span>Share your work with the world.</span></div></section>
     <footer className="product-page-footer"><Link className="logo" href="/">KAISALORA<span>.</span></Link><span>Create. Discover. Sell.</span><Link href="/trust">Trust &amp; Safety</Link><Link href="/explore">Explore marketplace ↗</Link></footer>
   </main>;

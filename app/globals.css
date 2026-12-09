@@ -1000,3 +1000,15 @@ footer {
 .help-support-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
 .help-support-links a{padding:10px 14px;border:1px solid #ffffff24;border-radius:10px;color:#ddd6fe;font-size:12px}
 @media(max-width:650px){.admin-settings-form{grid-template-columns:1fr}.admin-settings-form button{grid-column:1}.home-announcement{font-size:11px}}
+
+/* Private buyer-to-admin product reporting */
+.product-report-panel{margin:28px 0;padding:22px;border:1px solid #ffffff20;border-radius:16px;background:#111625;color:#e5e7eb}
+.product-report-panel h2{margin:6px 0 8px;font-size:1.25rem}
+.product-report-panel>p,.product-report-panel>small{display:block;color:#aab3c5;line-height:1.65}
+.product-report-form{display:grid;gap:14px;margin:16px 0}
+.product-report-form label,.report-admin-field{display:grid;gap:7px;color:#e5e7eb;font-size:13px;font-weight:650}
+.product-report-form select,.product-report-form textarea,.report-admin-field select,.report-admin-field textarea{width:100%;padding:12px;border:1px solid #ffffff25;border-radius:10px;background:#090d18;color:#f8fafc;font:inherit}
+.product-report-form textarea,.report-admin-field textarea{resize:vertical;line-height:1.6}
+.product-report-form button,.report-admin-field+button{justify-self:start}
+.report-admin-field{margin:14px 0}
+@media(max-width:700px){.product-report-panel{padding:16px}.product-report-form button{width:100%}}

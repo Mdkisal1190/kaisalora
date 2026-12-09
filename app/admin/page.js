@@ -43,7 +43,7 @@ export default async function AdminPage() {
   }
 
   return <main className="page-shell">
-    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/explore">Storefront</Link></nav><span className="creator-store-name">Administrator</span></header>
+    <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/admin/reports">Product reports</Link><Link href="/explore">Storefront</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin Control Room</h1><p>Manage KAISALORA's published catalogue and review product records.</p></section>
     <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialOrders={recentOrders || []} initialUsers={recentUsers || []} categories={categories || []} />
   </main>;
