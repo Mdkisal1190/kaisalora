@@ -12,14 +12,14 @@ const categories = [
 ];
 
 const features = [
-  { number: "01", title: "Discover", description: "Find practical digital resources for your next project." },
-  { number: "02", title: "Create", description: "Explore carefully selected digital resources from KAISALORA." },
-  { number: "03", title: "Sell", description: "Get useful digital downloads for your work and ideas." },
+  { number: "01", title: "Discover", description: "Explore digital products and ideas from a marketplace built for a worldwide audience." },
+  { number: "02", title: "Create", description: "Creators everywhere will be able to share original work with a global community." },
+  { number: "03", title: "Sell", description: "Our goal is to help creators reach buyers around the world when seller onboarding and payouts are ready." },
 ];
 
 export const metadata = {
   title: "KAISALORA — Create. Discover. Sell.",
-  description: "Discover useful digital products from the KAISALORA store.",
+  description: "A global digital marketplace vision connecting buyers and creators around the world. Discover useful digital products from KAISALORA.",
 };
 
 export default async function Home() {
@@ -64,6 +64,7 @@ export default async function Home() {
           <div className="hero-badge"><span /> KAISALORA · THE GLOBAL DIGITAL MARKETPLACE</div>
           <h1>{siteSettings.hero_title}</h1>
           <p>{siteSettings.hero_description}</p>
+          <p className="global-market-note">For buyers and creators around the world. English is our primary language.</p>
           <div className="hero-actions">
             <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
           </div>
@@ -135,7 +136,7 @@ export default async function Home() {
         <div className="cta-orb" />
         <div className="eyebrow">YOUR IDEAS HAVE VALUE</div>
         <h2>Make something<br /><span>worth sharing.</span></h2>
-        <p>Start with one useful idea. Build it into a digital product and let the world discover it.</p>
+        <p>Build an original digital product and, as our marketplace grows, reach people and creators around the world.</p>
         <a className="primary-button" href="/sell">Become a creator <span>↗</span></a>
       </section>
 
