@@ -7,9 +7,6 @@ create table if not exists public.product_reports (
   reason text not null check (reason in ('misleading', 'copyright', 'unsafe', 'spam', 'other')),
   details text not null check (char_length(trim(details)) between 10 and 2000),
   status text not null default 'open' check (status in ('open', 'reviewing', 'resolved', 'dismissed')),
-  admin_note text check (admin_note is null or char_length(admin_note) <= 1000),
-  reviewed_by uuid references auth.users(id),
-  reviewed_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -27,6 +24,28 @@ grant select, update on table public.product_reports to authenticated;
 revoke insert on table public.product_reports from authenticated;
 grant insert (product_id, reporter_id, reason, details) on table public.product_reports to authenticated;
 
+-- Reviewer notes are kept in a separate admin-only table so reporters cannot read them.
+create table if not exists public.product_report_reviews (
+  report_id uuid primary key references public.product_reports(id) on delete cascade,
+  review_note text check (review_note is null or char_length(review_note) <= 1000),
+  reviewer_id uuid not null references auth.users(id),
+  reviewed_at timestamptz not null default now()
+);
+alter table public.product_report_reviews enable row level security;
+revoke all on table public.product_report_reviews from anon, authenticated;
+grant select, insert, update on table public.product_report_reviews to authenticated;
+
+create policy "product_report_reviews_admin_select"
+  on public.product_report_reviews for select to authenticated
+  using ((select public.app_is_admin()));
+create policy "product_report_reviews_admin_insert"
+  on public.product_report_reviews for insert to authenticated
+  with check ((select public.app_is_admin()));
+create policy "product_report_reviews_admin_update"
+  on public.product_report_reviews for update to authenticated
+  using ((select public.app_is_admin()))
+  with check ((select public.app_is_admin()));
+
 create policy "product_reports_select_own_or_admin"
   on public.product_reports for select to authenticated
   using (reporter_id = (select auth.uid()) or (select public.app_is_admin()));
@@ -36,9 +55,6 @@ create policy "product_reports_insert_own_published_product"
   with check (
     reporter_id = (select auth.uid())
     and status = 'open'
-    and admin_note is null
-    and reviewed_by is null
-    and reviewed_at is null
     and exists (
       select 1 from public.products p
       where p.id = product_id and p.status = 'published'
