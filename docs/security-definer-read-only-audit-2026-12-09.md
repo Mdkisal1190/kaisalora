@@ -20,9 +20,9 @@ Reviewed:
 
 ## Findings to resolve before enabling creator onboarding or payments
 
-### 1. Replace deprecated role helper in trigger/gateway checks
+### 1. Review role-claim checks without a blind replacement
 
-The definitions for `kaisalora_guard_creator_approval_fields`, `kaisalora_guard_profile_privileges`, `kaisalora_products_guard`, and `app_mark_order_paid_from_verified_gateway` use `auth.role()` to distinguish service-role calls. Supabase's current guidance deprecates `auth.role()`. Review and replace with the current supported role-claim check, then verify trigger behavior with isolated authenticated/service-role test cases. Do not change production until tests pass.
+The definitions for `kaisalora_guard_creator_approval_fields`, `kaisalora_guard_profile_privileges`, `kaisalora_products_guard`, and `app_mark_order_paid_from_verified_gateway` use `auth.role()` to distinguish service-role calls. Supabase guidance specifically recommends replacing `auth.role()` checks in RLS policies with policy `TO` clauses; these four uses are inside function/trigger bodies, not policy expressions. Do not mechanically replace them. Confirm the current supported JWT role-claim pattern and test anonymous, authenticated, and service-role behavior in an isolated database before changing these functions.
 
 ### 2. Tighten manual-payment function search paths
 
