@@ -23,7 +23,9 @@ create unique index if not exists product_reports_one_active_per_reporter_produc
 alter table public.product_reports enable row level security;
 
 revoke all on table public.product_reports from anon, authenticated;
-grant select, insert, update on table public.product_reports to authenticated;
+grant select, update on table public.product_reports to authenticated;
+revoke insert on table public.product_reports from authenticated;
+grant insert (product_id, reporter_id, reason, details) on table public.product_reports to authenticated;
 
 create policy "product_reports_select_own_or_admin"
   on public.product_reports for select to authenticated
