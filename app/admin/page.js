@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import AdminPanel from "./panel";
+import "./admin.css";
 
 export const metadata = { title: "Admin review | KAISALORA" };
 
