@@ -3,11 +3,140 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminPanel({ initialProducts = [], initialPublishedProducts = [], initialOrders = [], initialUsers = [] }) {
+const MAX_PRODUCT_SIZE = 50 * 1024 * 1024;
+const MAX_COVER_SIZE = 5 * 1024 * 1024;
+const FILE_MIME_BY_EXTENSION = {
+  pdf: "application/pdf", zip: "application/zip", csv: "text/csv", txt: "text/plain",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  doc: "application/msword", xls: "application/vnd.ms-excel", ppt: "application/vnd.ms-powerpoint",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif"
+};
+const ALLOWED_FILE_TYPES = new Set(Object.values(FILE_MIME_BY_EXTENSION));
+const COVER_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function safeMimeType(file) {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  return file.type && ALLOWED_FILE_TYPES.has(file.type) ? file.type : FILE_MIME_BY_EXTENSION[extension] || "";
+}
+function safeSlug(value) {
+  const base = value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54) || "digital-product";
+  return base + "-" + crypto.randomUUID().slice(0, 8);
+}
+function safeFileName(value) {
+  return value.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-100) || "download";
+}
+
+export default function AdminPanel({ initialProducts = [], initialPublishedProducts = [], initialOrders = [], initialUsers = [], categories = [] }) {
   const [products, setProducts] = useState(initialProducts);
   const [publishedProducts, setPublishedProducts] = useState(initialPublishedProducts);
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [newCategory, setNewCategory] = useState(categories[0]?.id || "");
+  const [newPrice, setNewPrice] = useState("0");
+  const [newCurrency, setNewCurrency] = useState("BDT");
+  const [newFile, setNewFile] = useState(null);
+  const [newCover, setNewCover] = useState(null);
+
+  async function createOwnProduct(event) {
+    event.preventDefault();
+    if (busyId) return;
+    setMessage("");
+    if (newTitle.trim().length < 3) { setMessage("Product title must contain at least 3 characters."); return; }
+    if (!categories.length || !newCategory) { setMessage("Add an active category before publishing products."); return; }
+    if (!newFile) { setMessage("Choose the digital product file."); return; }
+    if (newFile.size > MAX_PRODUCT_SIZE) { setMessage("Product file must be 50 MB or smaller."); return; }
+    const mimeType = safeMimeType(newFile);
+    if (!mimeType) { setMessage("Allowed files: PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint and common images."); return; }
+    if (newCover && (!COVER_TYPES.has(newCover.type) || newCover.size > MAX_COVER_SIZE)) { setMessage("Cover must be JPG, PNG or WEBP and 5 MB or smaller."); return; }
+    const amount = Number(newPrice);
+    if (!Number.isFinite(amount) || amount < 0) { setMessage("Enter a valid non-negative price."); return; }
+
+    setBusyId("new-product");
+    const supabase = createClient();
+    let productId = null;
+    let productPath = null;
+    let coverPath = null;
+    let metadataCreated = false;
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) { window.location.href = "/login?next=/admin"; return; }
+
+      const { data: product, error: productError } = await supabase.from("products").insert({
+        owner_id: user.id,
+        category_id: newCategory,
+        title: newTitle.trim(),
+        slug: safeSlug(newTitle.trim()),
+        short_description: newDescription.trim().slice(0, 240) || null,
+        description: newDescription.trim() || null,
+        price: amount,
+        currency: newCurrency,
+        status: "draft"
+      }).select("id,title,description,price,currency,created_at").single();
+      if (productError) throw productError;
+      productId = product.id;
+
+      if (newCover) {
+        const ext = newCover.type === "image/png" ? "png" : newCover.type === "image/webp" ? "webp" : "jpg";
+        coverPath = user.id + "/" + productId + "/" + crypto.randomUUID() + "." + ext;
+        const { error } = await supabase.storage.from("kaisalvora-media").upload(coverPath, newCover, {
+          upsert: false, contentType: newCover.type, cacheControl: "31536000"
+        });
+        if (error) throw error;
+      }
+
+      const safeName = safeFileName(newFile.name);
+      productPath = user.id + "/" + productId + "/" + crypto.randomUUID() + "-" + safeName;
+      const { error: uploadError } = await supabase.storage.from("kaisalvora-products").upload(productPath, newFile, {
+        upsert: false, contentType: mimeType
+      });
+      if (uploadError) throw uploadError;
+
+      const { error: fileError } = await supabase.from("product_files").insert({
+        product_id: productId,
+        storage_path: productPath,
+        file_name: newFile.name.slice(0, 255),
+        file_size_bytes: newFile.size,
+        mime_type: mimeType
+      });
+      if (fileError) throw fileError;
+      metadataCreated = true;
+
+      const publishedAt = new Date().toISOString();
+      const { error: publishError } = await supabase.from("products").update({
+        cover_image_path: coverPath,
+        status: "published",
+        published_at: publishedAt
+      }).eq("id", productId);
+      if (publishError) throw publishError;
+
+      setPublishedProducts(rows => [{ ...product, cover_image_path: coverPath, published_at: publishedAt }, ...rows].slice(0, 30));
+      setNewTitle("");
+      setNewDescription("");
+      setNewPrice("0");
+      setNewFile(null);
+      setNewCover(null);
+      const fileInput = document.getElementById("admin-product-file");
+      const coverInput = document.getElementById("admin-product-cover");
+      if (fileInput) fileInput.value = "";
+      if (coverInput) coverInput.value = "";
+      setMessage("Your product is published in the KAISALORA catalogue.");
+    } catch (error) {
+      if (productId) {
+        if (metadataCreated) await supabase.from("product_files").delete().eq("product_id", productId);
+        if (productPath) await supabase.storage.from("kaisalvora-products").remove([productPath]);
+        if (coverPath) await supabase.storage.from("kaisalvora-media").remove([coverPath]);
+        await supabase.from("products").delete().eq("id", productId);
+      }
+      setMessage(error instanceof Error ? error.message : "Product could not be published. Please try again.");
+    } finally {
+      setBusyId("");
+    }
+  }
 
   async function reviewProduct(id, status) {
     setBusyId(id);
@@ -70,6 +199,19 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
 
   return <section className="admin-content">
     {message && <p className="form-message" role="status">{message}</p>}
+    <section className="admin-review-section">
+      <div className="section-heading"><div><div className="eyebrow">OWNER CATALOGUE</div><h2>Publish your own product</h2><p className="muted">Upload a digital file and optional cover. Only administrators can use this form. The file stays in private storage.</p></div></div>
+      <form className="admin-product-create" onSubmit={createOwnProduct}>
+        <label>Product title<input value={newTitle} onChange={event => setNewTitle(event.target.value)} minLength={3} maxLength={120} required placeholder="Example: Small Business Money Tracker" /></label>
+        <label>Category<select value={newCategory} onChange={event => setNewCategory(event.target.value)} required>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+        <div className="admin-product-price-row"><label>Price<input type="number" min="0" step="0.01" value={newPrice} onChange={event => setNewPrice(event.target.value)} required /></label><label>Currency<select value={newCurrency} onChange={event => setNewCurrency(event.target.value)}><option value="BDT">BDT</option><option value="USD">USD</option></select></label></div>
+        <label className="admin-product-description">Description<textarea rows={4} maxLength={5000} value={newDescription} onChange={event => setNewDescription(event.target.value)} placeholder="Explain what customers receive and how it helps them." /></label>
+        <label>Product cover (optional)<input id="admin-product-cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setNewCover(event.target.files?.[0] || null)} /><small className="field-hint">JPG, PNG or WEBP · Maximum 5 MB</small></label>
+        <label>Digital product file<input id="admin-product-file" type="file" accept=".pdf,.zip,.csv,.txt,.xlsx,.docx,.pptx,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.gif" required onChange={event => setNewFile(event.target.files?.[0] || null)} /><small className="field-hint">PDF, ZIP, CSV, TXT, Word, Excel, PowerPoint or image · Maximum 50 MB</small></label>
+        <button className="primary-button" disabled={!!busyId || !categories.length || !newFile}>{busyId === "new-product" ? "Uploading and publishing…" : "Publish product"}</button>
+      </form>
+    </section>
+
     <section className="admin-review-section admin-settings-section">
       <div className="section-heading">
         <div>

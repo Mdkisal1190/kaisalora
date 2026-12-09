@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import AdminPanel from "./panel";
+import "./admin.css";
 
 export const metadata = { title: "Admin review | KAISALORA" };
 
@@ -14,11 +15,12 @@ export default async function AdminPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const [{ data: products }, { data: publishedProducts }, { data: recentOrders }, { data: recentUsers }] = await Promise.all([
+  const [{ data: products }, { data: publishedProducts }, { data: recentOrders }, { data: recentUsers }, { data: categories }] = await Promise.all([
     supabase.from("products").select("id,title,description,price,currency,owner_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
     supabase.from("orders").select("id,user_id,total,currency,status,created_at").order("created_at", { ascending: false }).limit(30),
-    supabase.from("profiles").select("id,display_name,role,created_at").order("created_at", { ascending: false }).limit(30)
+    supabase.from("profiles").select("id,display_name,role,created_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("categories").select("id,name").eq("is_active", true).order("sort_order", { ascending: true })
   ]);
 
   const pendingIds = (products || []).map(product => product.id);
@@ -43,6 +45,6 @@ export default async function AdminPage() {
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/explore">Storefront</Link></nav><span className="creator-store-name">Administrator</span></header>
     <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin Control Room</h1><p>Manage KAISALORA's published catalogue and review product records.</p></section>
-    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialOrders={recentOrders || []} initialUsers={recentUsers || []} />
+    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialOrders={recentOrders || []} initialUsers={recentUsers || []} categories={categories || []} />
   </main>;
 }
