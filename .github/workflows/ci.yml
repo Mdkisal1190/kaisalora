@@ -8,12 +8,18 @@ on:
       - agent-and-auth-wiring-for-kaisalora-7ce7
       - kaisalora-safety-fixes
       - buyer-schema-compatibility
+      - live-schema-homepage-assets
+      - launch-and-android-readiness
   push:
     branches:
       - main
       - cloudflare-opennext-setup
       - kaisalora-safety-fixes
       - kaisalora-marketplace-pages
+      - buyer-schema-compatibility
+      - live-schema-homepage-assets
+      - launch-and-android-readiness
+      - integration/live-schema-homepage-assets-clean
 
 permissions:
   contents: read

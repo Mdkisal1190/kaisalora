@@ -14,32 +14,12 @@ export default async function AdminPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const [{ data: products }, { data: publishedProducts }, { data: stats }, { data: settings }, { data: recentOrders }, { data: recentUsers }] = await Promise.all([
+  const [{ data: products }, { data: publishedProducts }, { data: recentOrders }, { data: recentUsers }] = await Promise.all([
     supabase.from("products").select("id,title,description,price,currency,owner_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
-    supabase.rpc("app_admin_stats"),
-    supabase.from("site_settings").select("setting_key,setting_value"),
     supabase.from("orders").select("id,user_id,total,currency,status,created_at").order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id,display_name,role,created_at").order("created_at", { ascending: false }).limit(30)
   ]);
-
-  // Manual-payment review remains disabled until its submission table and secure review RPC exist in the live schema.
-  const manualPayments = [];
-  const manualOrderIds = [];
-  let paymentReviews = [];
-  if (manualOrderIds.length) {
-    const [{ data: paymentOrders }, { data: paymentItems }] = await Promise.all([
-      supabase.from("orders").select("id,total_amount,currency,created_at").in("id", manualOrderIds),
-      supabase.from("order_items").select("order_id,products(title)").in("order_id", manualOrderIds)
-    ]);
-    const orderById = new Map((paymentOrders || []).map(order => [order.id, order]));
-    const titleByOrder = new Map((paymentItems || []).map(item => [item.order_id, item.products?.title || "Digital product"]));
-    paymentReviews = paymentReviews.map(payment => ({
-      ...payment,
-      order: orderById.get(payment.order_id) || null,
-      product_title: titleByOrder.get(payment.order_id) || "Digital product"
-    }));
-  }
 
   const pendingIds = (products || []).map(product => product.id);
   let reviewProducts = products || [];
@@ -62,7 +42,7 @@ export default async function AdminPage() {
 
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/dashboard">My account</Link><Link href="/explore">Storefront</Link></nav><span className="creator-store-name">Administrator</span></header>
-    <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin Control Room</h1><p>Manage your KAISALORA storefront, products, orders and website settings.</p></section>
-    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialManualPayments={paymentReviews} initialSettings={settings || {}} initialOrders={recentOrders || []} initialUsers={recentUsers || []} stats={stats || null} />
+    <section className="page-intro"><div className="eyebrow">MARKETPLACE CONTROL</div><h1>Admin Control Room</h1><p>Manage KAISALORA's published catalogue and review product records.</p></section>
+    <AdminPanel initialProducts={reviewProducts} initialPublishedProducts={publishedProducts || []} initialOrders={recentOrders || []} initialUsers={recentUsers || []} />
   </main>;
 }

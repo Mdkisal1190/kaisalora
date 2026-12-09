@@ -30,8 +30,10 @@ export default async function ProductPage({ params }) {
   const { data: { user } } = await supabase.auth.getUser();
   let coverUrl = null;
   if (product.cover_image_path) {
-    const { data } = supabase.storage.from("kaisalvora-media").getPublicUrl(product.cover_image_path);
-    coverUrl = data?.publicUrl || null;
+    const { data: signedCover } = await supabase.storage
+      .from("kaisalvora-media")
+      .createSignedUrl(product.cover_image_path, 3600);
+    coverUrl = signedCover?.signedUrl || null;
   }
   const isFree = Number(product.price) === 0;
   const currency = product.currency || "BDT";
@@ -41,7 +43,7 @@ export default async function ProductPage({ params }) {
     <header className="site-header product-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
       <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
-      {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={"/login?next=" + encodeURIComponent("/product/" + id)}>Sign in</Link>}
+      {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={`/login?next=${encodeURIComponent("/product/" + id)}`}>Sign in</Link>}
     </header>
     <div className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/explore">Explore</Link><span>/</span><span>{product.title}</span></div>
     <section className="product-detail product-detail-premium">
