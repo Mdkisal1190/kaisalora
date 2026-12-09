@@ -16,11 +16,14 @@ export default async function ProductReportsPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const { data: reports, error } = await supabase
-    .from("product_reports")
-    .select("id,product_id,reporter_id,reason,details,status,admin_note,created_at,products(title)")
-    .order("created_at", { ascending: true })
-    .limit(100);
+  const [{ data: reports, error }, { data: reviews }] = await Promise.all([
+    supabase.from("product_reports")
+      .select("id,product_id,reporter_id,reason,details,status,created_at,products(title)")
+      .order("created_at", { ascending: true }).limit(100),
+    supabase.from("product_report_reviews").select("report_id,review_note,reviewer_id,reviewed_at"),
+  ]);
+  const reviewByReport = new Map((reviews || []).map(review => [review.report_id, review]));
+  const reviewedReports = (reports || []).map(report => ({ ...report, review_note: reviewByReport.get(report.id)?.review_note || "" }));
 
   return (
     <main className="page-shell">
@@ -37,7 +40,7 @@ export default async function ProductReportsPage() {
       {error ? (
         <section className="empty-state"><h2>Report queue is not ready</h2><p>{error.message}</p><p>Apply the product reporting database change before using this page.</p></section>
       ) : (
-        <ProductReportQueue initialReports={reports || []} />
+        <ProductReportQueue initialReports={reviewedReports} />
       )}
     </main>
   );
