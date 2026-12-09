@@ -1,0 +1,67 @@
+name: KAISALORA isolated Supabase SQL test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-supabase-sql:
+    name: Disposable local Supabase SQL contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+
+      - name: Create disposable local Supabase project
+        shell: bash
+        run: |
+          set -euo pipefail
+          TEST_ROOT="$RUNNER_TEMP/kaisalora-supabase-test"
+          mkdir -p "$TEST_ROOT"
+          cd "$TEST_ROOT"
+          supabase init
+          supabase migration new security_definer_fixture
+          FIXTURE_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_security_definer_fixture.sql' -print -quit)"
+          test -n "$FIXTURE_MIGRATION"
+          cp "$GITHUB_WORKSPACE/tests/security-definer/fixture.sql" "$FIXTURE_MIGRATION"
+
+          supabase migration new security_definer_hardening_proposal
+          PATCH_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_security_definer_hardening_proposal.sql' -print -quit)"
+          test -n "$PATCH_MIGRATION"
+          cp "$GITHUB_WORKSPACE/supabase/changes/security-definer-hardening-review.sql" "$PATCH_MIGRATION"
+
+          # Never link this disposable project to any hosted Supabase project.
+          supabase start --exclude studio,mailpit,realtime,storage-api,imgproxy,kong,postgrest,postgres-meta,edge-runtime,logflare,vector,supavisor
+          supabase db reset --local
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Run isolated function, permission, and validation checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/kaisalora-supabase-test"
+          supabase status --env --output-format text > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          test -n "\${DB_URL:-}"
+          psql "$DB_URL" --set ON_ERROR_STOP=1 --file "$GITHUB_WORKSPACE/tests/security-definer/assertions.sql"
+
+      - name: Stop disposable local Supabase stack
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/kaisalora-supabase-test" ]; then
+            cd "$RUNNER_TEMP/kaisalora-supabase-test"
+            supabase stop --no-backup || true
+          fi
