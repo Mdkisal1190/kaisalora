@@ -6,6 +6,6 @@
 .admin-product-create input:focus,.admin-product-create textarea:focus,.admin-product-create select:focus{outline:2px solid #8b5cf6;outline-offset:2px}
 .admin-product-price-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .admin-product-price-row label{display:grid;gap:8px;color:#e5e7eb;font-size:13px;font-weight:650}
-.admin-product-create>label:nth-of-type(4){grid-column:1/-1}
+.admin-product-create>.admin-product-description{grid-column:1/-1}
 .admin-product-create>button{justify-self:start;min-width:180px;border:0}
-@media(max-width:700px){.admin-product-create{grid-template-columns:1fr;padding:18px}.admin-product-create>label:nth-of-type(4){grid-column:auto}.admin-product-create>button{width:100%}}
+@media(max-width:700px){.admin-product-create{grid-template-columns:1fr;padding:18px}.admin-product-create>.admin-product-description{grid-column:auto}.admin-product-create>button{width:100%}}
