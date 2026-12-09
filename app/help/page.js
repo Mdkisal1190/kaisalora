@@ -1,59 +1,58 @@
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/env";
+import Link from "next/link";
 
 export const metadata = {
   title: "Help & FAQ — KAISALORA",
-  description: "Find answers about discovering, downloading and selling digital products on KAISALORA.",
+  description: "Find answers about discovering products and accessing eligible digital downloads on KAISALORA.",
 };
 
 const topics = [
   {
     title: "Using the marketplace",
     items: [
-      ["How do I find a product?", "Open Explore, browse the available products, or use the search box. You can sort products by newest or by price."],
+      ["How do I find a product?", "Open Explore, browse the published products, or use the search box. You can sort products by newest or by price."],
       ["What am I buying?", "KAISALORA lists digital products such as templates, guides and other downloadable resources. No physical item is shipped."],
+      ["Can I sell products as a creator?", "Public creator registration and uploads are not open yet. KAISALORA is currently owner-managed while creator approval, storage and payout systems are being prepared."],
     ],
   },
   {
     title: "Purchases and downloads",
     items: [
-      ["Can I pay online right now?", "Paid checkout is not enabled yet. Product pages show a notice when online payment is unavailable. You will not be charged through those pages."],
-      ["How do free downloads work?", "Sign in, open an eligible free product and use its free-claim option. After a successful claim, the item appears in My account under purchases and downloads."],
-      ["Where can I find my files?", "Sign in and open My account. Your eligible purchases and free claims appear under My purchases & downloads. Use the download link shown there."],
-      ["Why does a download link expire?", "Download links are temporary for security. If a link expires, return to My account and request the download again from the relevant purchase."],
-      ["Can I download a paid product?", "Only after paid checkout is launched and the order is confirmed as paid. Do not treat a pending or failed payment as a completed purchase."],
+      ["Can I pay online right now?", "Paid checkout is not enabled. Product pages show a notice while payments are being prepared. You will not be charged through those pages."],
+      ["Can I claim free products right now?", "Free claims are temporarily unavailable while the secure order process is being aligned with the live database."],
+      ["Where can I find my files?", "Sign in and open My account. Eligible completed purchases with downloadable files appear under My purchases & downloads."],
+      ["Why does a download link expire?", "Download links are temporary for security. If a link expires, return to My account and open the relevant completed purchase to request a fresh link."],
+      ["Can I download a paid product?", "Only after paid checkout is officially enabled and the order is marked completed after server-side payment verification."],
+    ],
+  },
+  {
+    title: "Accounts and support",
+    items: [
+      ["Are private messages available?", "The messaging feature is not available yet because its database tables and access policies are still being prepared."],
+      ["How can I contact support?", "Use the Contact page. Never share your password, one-time code or private payment credentials."],
     ],
   },
 ];
 
-export default async function HelpPage() {
-  let settings = null;
-  if (isSupabaseConfigured) {
-    const supabase = await createClient();
-    const { data } = await supabase.from("site_settings").select("support_email,whatsapp_number").eq("id", 1).maybeSingle();
-    settings = data || null;
-  }
-  const whatsappDigits = (settings?.whatsapp_number || "").replace(/\D/g, "");
+export default function HelpPage() {
   return (
     <main className="page-shell">
       <header className="site-header">
-        <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <nav><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/contact">Contact</a></nav>
-        <a className="login-button" href="/dashboard">My account</a>
+        <Link className="logo" href="/">KAISALORA<span>.</span></Link>
+        <nav><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/contact">Contact</Link></nav>
+        <Link className="login-button" href="/dashboard">My account</Link>
       </header>
 
       <section className="page-heading">
         <div className="eyebrow">KAISALORA SUPPORT</div>
         <h1>Help &amp; frequently asked questions.</h1>
-        <p>Clear answers about discovering products, accessing downloads and sharing your own work.</p>
+        <p>Clear answers about browsing, accounts and digital downloads.</p>
       </section>
 
       <section className="content-panel" aria-label="Help topics">
         <div className="help-notice">
-          <strong>Payment status</strong>
-          <p>Paid online checkout is currently unavailable. You will not be charged on product pages while this notice is shown.</p>
+          <strong>Marketplace status</strong>
+          <p>Browsing published products and account access are available. Paid checkout, free claims, creator registration and private messaging are not enabled yet.</p>
         </div>
-        {(settings?.support_email || whatsappDigits) ? <section className="help-topic help-contact-settings"><div className="eyebrow">CONTACT SUPPORT</div><h2>Need more help?</h2><div className="help-support-links">{settings?.support_email ? <a href={`mailto:${settings.support_email}`}>Email: {settings.support_email}</a> : null}{whatsappDigits ? <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer">WhatsApp support</a> : null}</div></section> : null}
         {topics.map((topic, index) => (
           <section className="help-topic" key={topic.title}>
             <div className="eyebrow">0{index + 1}</div>
@@ -71,9 +70,9 @@ export default async function HelpPage() {
       </section>
 
       <footer className="home-footer">
-        <a className="logo" href="/">KAISALORA<span>.</span></a>
-        <p>KAISALORA digital shop.</p>
-        <div><a href="/explore">Explore</a><a href="/sell">Sell</a><a href="/help">Help</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+        <Link className="logo" href="/">KAISALORA<span>.</span></Link>
+        <p>Create. Discover. Sell.</p>
+        <div><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>
