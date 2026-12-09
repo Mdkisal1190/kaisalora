@@ -25,41 +25,70 @@ export const metadata = {
 export default async function Home() {
   let user = null;
   let products = [];
-  let siteSettings = null;
+  let siteSettings = {
+    site_name: "KAISALORA",
+    hero_title: "Good ideas deserve to go further.",
+    hero_description: "Discover useful digital products, find tools for your next idea, and share what you create with the world.",
+    tagline: "Create. Discover. Sell.",
+  };
+
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const [{ data: authData }, { data }, { data: settings }] = await Promise.all([
+    const [{ data: authData }, { data: productRows }, { data: homepageRow }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from("products")
-        .select("id,title,description,price,currency,thumbnail_url")
+        .select("id,title,description,price,currency,cover_image_path")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(3),
       supabase.from("site_settings")
-        .select("announcement_text,hero_title,hero_description,tagline,site_name,logo_url,primary_color,accent_color,footer_text")
-        .eq("id", 1)
+        .select("setting_value")
+        .eq("setting_key", "homepage")
         .maybeSingle(),
     ]);
+
     user = authData?.user || null;
-    products = data || [];
-    siteSettings = settings || null;
+    const homepage = homepageRow?.setting_value && typeof homepageRow.setting_value === "object"
+      ? homepageRow.setting_value
+      : {};
+    siteSettings = {
+      site_name: "KAISALORA",
+      announcement_text: homepage.announcement || "",
+      hero_title: homepage.headline || siteSettings.hero_title,
+      hero_description: homepage.description || siteSettings.hero_description,
+      tagline: homepage.hero_note || siteSettings.tagline,
+    };
+
+    const rows = productRows || [];
+    const coverPaths = [...new Set(rows.map(product => product.cover_image_path).filter(Boolean))];
+    if (coverPaths.length) {
+      const { data: signedCovers } = await supabase.storage
+        .from("kaisalvora-media")
+        .createSignedUrls(coverPaths, 3600);
+      const coverByPath = new Map((signedCovers || []).map(item => [item.path, item.signedUrl]));
+      products = rows.map(product => ({
+        ...product,
+        cover_url: product.cover_image_path ? coverByPath.get(product.cover_image_path) || null : null,
+      }));
+    } else {
+      products = rows.map(product => ({ ...product, cover_url: null }));
+    }
   }
 
   return (
-    <main className="home-page" style={{ "--site-primary": siteSettings?.primary_color || "#111827", "--site-accent": siteSettings?.accent_color || "#8B5CF6" }}>
-      <HomeHeader user={!!user} siteName={siteSettings?.site_name || "KAISALORA"} logoUrl={siteSettings?.logo_url || ""} />
-      {siteSettings?.announcement_text ? <div className="home-announcement" role="status">{siteSettings.announcement_text}</div> : null}
+    <main className="home-page">
+      <HomeHeader user={!!user} siteName={siteSettings.site_name} />
+      {siteSettings.announcement_text ? <div className="home-announcement" role="status">{siteSettings.announcement_text}</div> : null}
 
       <section className="hero home-hero">
         <div className="hero-orbit hero-orbit-one" />
         <div className="hero-orbit hero-orbit-two" />
         <div className="hero-content">
-          <div className="hero-badge"><span /> {siteSettings?.site_name || "KAISALORA"} · THE GLOBAL DIGITAL MARKETPLACE</div>
-          <h1>{siteSettings?.hero_title || "Good ideas deserve to go further."}</h1>
-          <p>{siteSettings?.hero_description || "Discover useful digital products, find tools for your next idea, and share what you create with the world."}</p>
+          <div className="hero-badge"><span /> KAISALORA · THE GLOBAL DIGITAL MARKETPLACE</div>
+          <h1>{siteSettings.hero_title}</h1>
+          <p>{siteSettings.hero_description}</p>
           <div className="hero-actions">
             <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
-            
           </div>
           <div className="hero-proof"><span>CREATE</span><i /> <span>DISCOVER</span><i /> <span>SELL</span></div>
         </div>
@@ -105,7 +134,7 @@ export default async function Home() {
           <div className="home-product-grid">
             {products.map((product) => (
               <a className="home-product-card" href={`/product/${product.id}`} key={product.id}>
-                <div className="home-product-image">{product.thumbnail_url ? <img src={product.thumbnail_url} alt={product.title + " cover"} loading="lazy" /> : <div className="home-product-placeholder">K.</div>}</div>
+                <div className="home-product-image">{product.cover_url ? <img src={product.cover_url} alt={product.title + " cover"} loading="lazy" /> : <div className="home-product-placeholder">K.</div>}</div>
                 <div className="home-product-info"><span>DIGITAL DOWNLOAD</span><h3>{product.title}</h3><strong>{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</strong></div>
               </a>
             ))}
@@ -134,10 +163,10 @@ export default async function Home() {
       </section>
 
       <footer className="home-footer">
-        <a className="logo" href="/">{siteSettings?.logo_url ? <img src={siteSettings.logo_url} alt={siteSettings?.site_name || "KAISALORA"} style={{ maxHeight: 36, maxWidth: 180, objectFit: "contain" }} /> : <>{siteSettings?.site_name || "KAISALORA"}<span>.</span></>}</a>
-        <p>{siteSettings?.tagline || "Create. Discover. Sell."}</p>
+        <a className="logo" href="/">KAISALORA<span>.</span></a>
+        <p>{siteSettings.tagline}</p>
         <div><a href="/explore">Explore</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
-        <small>{siteSettings?.footer_text || `© 2026 ${siteSettings?.site_name || "KAISALORA"}. All rights reserved.`}</small>
+        <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>
   );
