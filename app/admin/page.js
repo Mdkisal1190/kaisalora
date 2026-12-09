@@ -15,20 +15,18 @@ export default async function AdminPage() {
   if (profile?.role !== "admin") redirect("/dashboard");
 
   const [{ data: products }, { data: publishedProducts }, { data: stats }, { data: settings }, { data: recentOrders }, { data: recentUsers }] = await Promise.all([
-    supabase.from("products").select("id,title,description,price,currency,seller_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
+    supabase.from("products").select("id,title,description,price,currency,owner_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
     supabase.rpc("app_admin_stats"),
-    supabase.from("site_settings").select("announcement_text,hero_title,hero_description,tagline,support_email,whatsapp_number,site_name,logo_url,primary_color,accent_color,default_currency,bkash_number,nagad_number,payment_instructions,ads_enabled,ads_provider,ads_publisher_id,ads_header_slot,ads_home_slot,ads_product_slot,footer_text").eq("id", 1).maybeSingle(),
-    supabase.from("orders").select("id,customer_id,total_amount,currency,status,payment_provider,created_at,paid_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("site_settings").select("setting_key,setting_value"),
+    supabase.from("orders").select("id,user_id,total,currency,status,created_at").order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id,display_name,role,created_at").order("created_at", { ascending: false }).limit(30)
   ]);
 
-  const { data: manualPayments } = await supabase.from("manual_payment_submissions")
-    .select("id,order_id,customer_id,transaction_id,amount,currency,payment_method,status,created_at")
-    .eq("status", "submitted")
-    .order("created_at", { ascending: true });
-  const manualOrderIds = (manualPayments || []).map(payment => payment.order_id);
-  let paymentReviews = manualPayments || [];
+  // Manual-payment review remains disabled until its submission table and secure review RPC exist in the live schema.
+  const manualPayments = [];
+  const manualOrderIds = [];
+  let paymentReviews = [];
   if (manualOrderIds.length) {
     const [{ data: paymentOrders }, { data: paymentItems }] = await Promise.all([
       supabase.from("orders").select("id,total_amount,currency,created_at").in("id", manualOrderIds),
@@ -47,14 +45,14 @@ export default async function AdminPage() {
   let reviewProducts = products || [];
   if (pendingIds.length) {
     const { data: files } = await supabase.from("product_files")
-      .select("product_id,storage_path,file_name,file_size,mime_type")
+      .select("product_id,storage_path,file_name,file_size_bytes,mime_type")
       .in("product_id", pendingIds);
     const fileByProduct = new Map();
     for (const file of files || []) {
-      const { data: signed } = await supabase.storage.from("digital-products").createSignedUrl(file.storage_path, 300);
+      const { data: signed } = await supabase.storage.from("kaisalvora-products").createSignedUrl(file.storage_path, 300);
       fileByProduct.set(file.product_id, {
         file_name: file.file_name,
-        file_size: file.file_size,
+        file_size: file.file_size_bytes,
         mime_type: file.mime_type,
         file_url: signed?.signedUrl || null
       });
