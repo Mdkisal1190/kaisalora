@@ -48,7 +48,7 @@ export default function HelpPage() {
         <p>Clear answers about browsing, accounts and digital downloads.</p>
       </section>
 
-      <section className="content-panel" aria-label="Help topics">
+      <section className="content-panel" aria-label="Help topics">\n        <div className="help-notice"><strong>Creator and buyer fairness</strong><p>Read how KAISALORA plans to handle product reports, copyright concerns, honest reviews and disputes fairly.</p><Link className="text-link" href="/trust">Read Trust &amp; Safety standards ↗</Link></div>
         <div className="help-notice">
           <strong>Marketplace status</strong>
           <p>Browsing published products and account access are available. Paid checkout, free claims, creator registration and private messaging are not enabled yet.</p>
@@ -72,7 +72,7 @@ export default function HelpPage() {
       <footer className="home-footer">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
         <p>Create. Discover. Sell.</p>
-        <div><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
+        <div><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link><Link href="/trust">Trust &amp; Safety</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>

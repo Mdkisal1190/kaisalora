@@ -69,7 +69,7 @@ export default function ContactPage() {
       <footer className="home-footer">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
         <p>Create. Discover. Sell.</p>
-        <div><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
+        <div><Link href="/explore">Explore</Link><Link href="/sell">Sell</Link><Link href="/help">Help</Link><Link href="/contact">Contact</Link><Link href="/trust">Trust &amp; Safety</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>
