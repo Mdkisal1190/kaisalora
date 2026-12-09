@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "Selling | KAISALORA" };
+export const metadata = {
+  title: "Sell worldwide | KAISALORA",
+  description: "KAISALORA's goal is to welcome digital creators from around the world. Seller onboarding is being prepared.",
+};
 
 export default function SellPage() {
   return (
@@ -11,9 +14,14 @@ export default function SellPage() {
         <Link className="login-button" href="/login">Sign in</Link>
       </header>
       <section className="page-intro">
-        <div className="eyebrow">KAISALORA STORE</div>
-        <h1>Our store is currently owner-managed.</h1>
-        <p>KAISALORA is currently selling products published by its owner. Creator applications and public seller registrations are not open.</p>
+        <div className="eyebrow">A WORLDWIDE CREATOR COMMUNITY</div>
+        <h1>Share your digital work with the world.</h1>
+        <p>KAISALORA's goal is to welcome creators and digital-product sellers from every country, so they can reach buyers around the world.</p>
+        <div className="help-notice">
+          <strong>Seller onboarding is not open yet</strong>
+          <p>We are preparing creator approval, marketplace rules, supported-country checks, payment settlement and payouts before accepting public seller registrations. No country is being promised as payment-ready today.</p>
+        </div>
+        <p>Our primary website language is English. When global seller onboarding opens, eligibility and payout options will be clearly explained for each supported country.</p>
         <Link className="primary-button" href="/explore">Explore products</Link>
       </section>
     </main>
