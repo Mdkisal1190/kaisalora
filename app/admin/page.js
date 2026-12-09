@@ -16,25 +16,25 @@ export default async function AdminPage() {
   if (profile?.role !== "admin") redirect("/dashboard");
 
   const [{ data: products }, { data: publishedProducts }, { data: recentOrders }, { data: recentUsers }, { data: categories }] = await Promise.all([
-    supabase.from("products").select("id,title,description,price,currency,owner_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
+    supabase.from("products").select("id,title,description,price,currency,seller_id,created_at").eq("status", "pending").order("created_at", { ascending: true }),
     supabase.from("products").select("id,title,description,price,currency,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(30),
-    supabase.from("orders").select("id,user_id,total,currency,status,created_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("orders").select("id,customer_id,total_amount,currency,status,created_at").order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id,display_name,role,created_at").order("created_at", { ascending: false }).limit(30),
-    supabase.from("categories").select("id,name").eq("is_active", true).order("sort_order", { ascending: true })
+    supabase.from("categories").select("id,name").order("sort_order", { ascending: true })
   ]);
 
   const pendingIds = (products || []).map(product => product.id);
   let reviewProducts = products || [];
   if (pendingIds.length) {
     const { data: files } = await supabase.from("product_files")
-      .select("product_id,storage_path,file_name,file_size_bytes,mime_type")
+      .select("product_id,storage_path,file_name,file_size,mime_type")
       .in("product_id", pendingIds);
     const fileByProduct = new Map();
     for (const file of files || []) {
-      const { data: signed } = await supabase.storage.from("kaisalvora-products").createSignedUrl(file.storage_path, 300);
+      const { data: signed } = await supabase.storage.from("digital-products").createSignedUrl(file.storage_path, 300);
       fileByProduct.set(file.product_id, {
         file_name: file.file_name,
-        file_size: file.file_size_bytes,
+        file_size: file.file_size,
         mime_type: file.mime_type,
         file_url: signed?.signedUrl || null
       });

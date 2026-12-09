@@ -60,6 +60,7 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
     let productId = null;
     let productPath = null;
     let coverPath = null;
+    let coverUrl = null;
     let metadataCreated = false;
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -67,7 +68,7 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
       if (!user) { window.location.href = "/login?next=/admin"; return; }
 
       const { data: product, error: productError } = await supabase.from("products").insert({
-        owner_id: user.id,
+        seller_id: user.id,
         category_id: newCategory,
         title: newTitle.trim(),
         slug: safeSlug(newTitle.trim()),
@@ -83,15 +84,16 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
       if (newCover) {
         const ext = newCover.type === "image/png" ? "png" : newCover.type === "image/webp" ? "webp" : "jpg";
         coverPath = user.id + "/" + productId + "/" + crypto.randomUUID() + "." + ext;
-        const { error } = await supabase.storage.from("kaisalvora-media").upload(coverPath, newCover, {
+        const { error } = await supabase.storage.from("product-media").upload(coverPath, newCover, {
           upsert: false, contentType: newCover.type, cacheControl: "31536000"
         });
         if (error) throw error;
+        coverUrl = supabase.storage.from("product-media").getPublicUrl(coverPath).data.publicUrl;
       }
 
       const safeName = safeFileName(newFile.name);
-      productPath = user.id + "/" + productId + "/" + crypto.randomUUID() + "-" + safeName;
-      const { error: uploadError } = await supabase.storage.from("kaisalvora-products").upload(productPath, newFile, {
+      productPath = productId + "/" + crypto.randomUUID() + "-" + safeName;
+      const { error: uploadError } = await supabase.storage.from("digital-products").upload(productPath, newFile, {
         upsert: false, contentType: mimeType
       });
       if (uploadError) throw uploadError;
@@ -100,7 +102,7 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
         product_id: productId,
         storage_path: productPath,
         file_name: newFile.name.slice(0, 255),
-        file_size_bytes: newFile.size,
+        file_size: newFile.size,
         mime_type: mimeType
       });
       if (fileError) throw fileError;
@@ -108,13 +110,13 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
 
       const publishedAt = new Date().toISOString();
       const { error: publishError } = await supabase.from("products").update({
-        cover_image_path: coverPath,
+        thumbnail_url: coverUrl,
         status: "published",
         published_at: publishedAt
       }).eq("id", productId);
       if (publishError) throw publishError;
 
-      setPublishedProducts(rows => [{ ...product, cover_image_path: coverPath, published_at: publishedAt }, ...rows].slice(0, 30));
+      setPublishedProducts(rows => [{ ...product, thumbnail_url: coverUrl, published_at: publishedAt }, ...rows].slice(0, 30));
       setNewTitle("");
       setNewDescription("");
       setNewPrice("0");
@@ -128,8 +130,8 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
     } catch (error) {
       if (productId) {
         if (metadataCreated) await supabase.from("product_files").delete().eq("product_id", productId);
-        if (productPath) await supabase.storage.from("kaisalvora-products").remove([productPath]);
-        if (coverPath) await supabase.storage.from("kaisalvora-media").remove([coverPath]);
+        if (productPath) await supabase.storage.from("digital-products").remove([productPath]);
+        if (coverPath) await supabase.storage.from("product-media").remove([coverPath]);
         await supabase.from("products").delete().eq("id", productId);
       }
       setMessage(error instanceof Error ? error.message : "Product could not be published. Please try again.");
@@ -233,7 +235,7 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
             <strong>{row.currency || "BDT"} {row.price}</strong>
             {row.file_name && <span className="field-hint">File: {row.file_name} · {Math.ceil((row.file_size || 0) / 1024)} KB</span>}
             {row.file_url && <a className="secondary-button admin-file-link" href={row.file_url} target="_blank" rel="noreferrer">Review private file</a>}
-            <span className="field-hint">Owner: {row.owner_id}</span>
+            <span className="field-hint">Owner: {row.seller_id}</span>
           </div>
           <div className="admin-actions">
             <button className="primary-button" disabled={!!busyId} onClick={() => reviewProduct(row.id, "published")}>{busyId === row.id ? "Saving…" : "Publish"}</button>
@@ -273,9 +275,9 @@ export default function AdminPanel({ initialProducts = [], initialPublishedProdu
         ? <div className="empty-state"><h3>No orders yet</h3><p>Customer order records will appear here.</p></div>
         : <div className="admin-review-list">{initialOrders.map(order => <article className="admin-review-card" key={order.id}>
           <div>
-            <h3>{order.currency || "BDT"} {Number(order.total || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}</h3>
+            <h3>{order.currency || "BDT"} {Number(order.total_amount || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 })}</h3>
             <p>Status: <strong>{order.status}</strong></p>
-            <span className="field-hint">Order: {order.id} · Customer: {order.user_id}</span>
+            <span className="field-hint">Order: {order.id} · Customer: {order.customer_id}</span>
             <span className="field-hint">Created: {new Date(order.created_at).toLocaleString()}</span>
           </div>
         </article>)}</div>}
