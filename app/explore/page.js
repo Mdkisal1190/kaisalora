@@ -17,7 +17,7 @@ export default async function ExplorePage() {
     const [{ data: { user } }, { data, error }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from("products")
-        .select("id,title,description,price,currency,thumbnail_url")
+        .select("id,title,description,price,currency,cover_image_path")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(60)
