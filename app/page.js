@@ -37,42 +37,19 @@ export default async function Home() {
     const [{ data: authData }, { data: productRows }, { data: homepageRow }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from("products")
-        .select("id,title,description,price,currency,cover_image_path")
+        .select("id,title,description,price,currency,thumbnail_url")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(3),
       supabase.from("site_settings")
-        .select("setting_value")
-        .eq("setting_key", "homepage")
+        .select("site_name,announcement_text,hero_title,hero_description,tagline")
+        .eq("id", 1)
         .maybeSingle(),
     ]);
 
     user = authData?.user || null;
-    const homepage = homepageRow?.setting_value && typeof homepageRow.setting_value === "object"
-      ? homepageRow.setting_value
-      : {};
-    siteSettings = {
-      site_name: "KAISALORA",
-      announcement_text: homepage.announcement || "",
-      hero_title: homepage.headline || siteSettings.hero_title,
-      hero_description: homepage.description || siteSettings.hero_description,
-      tagline: homepage.hero_note || siteSettings.tagline,
-    };
-
-    const rows = productRows || [];
-    const coverPaths = [...new Set(rows.map(product => product.cover_image_path).filter(Boolean))];
-    if (coverPaths.length) {
-      const { data: signedCovers } = await supabase.storage
-        .from("kaisalvora-media")
-        .createSignedUrls(coverPaths, 3600);
-      const coverByPath = new Map((signedCovers || []).map(item => [item.path, item.signedUrl]));
-      products = rows.map(product => ({
-        ...product,
-        cover_url: product.cover_image_path ? coverByPath.get(product.cover_image_path) || null : null,
-      }));
-    } else {
-      products = rows.map(product => ({ ...product, cover_url: null }));
-    }
+    siteSettings = { ...siteSettings, ...(homepageRow || {}) };
+    products = (productRows || []).map(product => ({ ...product, cover_url: product.thumbnail_url || null }));
   }
 
   return (
