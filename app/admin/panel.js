@@ -117,7 +117,7 @@ export default function AdminPanel({ initialProducts, initialPublishedProducts, 
     {message && <p className="form-message" role="status">{message}</p>}
     <section className="admin-review-section admin-settings-section">
       <div className="section-heading"><div><div className="eyebrow">STOREFRONT CONTROL</div><h2>Website settings</h2><p className="muted">Edit the homepage text and customer contact details. Changes are saved to the live site settings.</p></div></div>
-      <form className="admin-settings-form" onSubmit={saveSettings}>
+      <form className="admin-settings-form" onSubmit={event => event.preventDefault()}>
         <label>Announcement bar <small>Leave empty to hide it.</small><input maxLength={240} value={settings.announcement_text} onChange={event=>updateSetting("announcement_text",event.target.value)} placeholder="Example: Welcome to KAISALORA" /></label>
         <label>Homepage headline <input required maxLength={100} value={settings.hero_title} onChange={event=>updateSetting("hero_title",event.target.value)} /></label>
         <label>Homepage description <textarea maxLength={300} rows={3} value={settings.hero_description} onChange={event=>updateSetting("hero_description",event.target.value)} /></label>
