@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Creators | KAISALORA",
-  description: "Creator registration is being prepared for the KAISALORA digital marketplace.",
+  title: "Global creator community | KAISALORA",
+  description: "KAISALORA aims to welcome creators from around the world. Registration is being prepared.",
 };
 
 export default function CreatorsPage() {
@@ -14,10 +14,14 @@ export default function CreatorsPage() {
         <Link className="login-button" href="/dashboard">My account</Link>
       </header>
       <section className="page-intro">
-        <div className="eyebrow">KAISALORA CREATOR COMMUNITY</div>
-        <h1>Creator marketplace is being prepared.</h1>
-        <p>KAISALORA is currently owner-managed. Creator applications, public listings, earnings and payouts will open after the approval process, database permissions and settlement model are ready.</p>
-        <p>No creator application or payout information is being collected yet.</p>
+        <div className="eyebrow">CREATORS AROUND THE WORLD</div>
+        <h1>A global marketplace starts with creators everywhere.</h1>
+        <p>KAISALORA's long-term goal is to let digital creators from every country share original products with buyers worldwide. English is our primary website language.</p>
+        <div className="help-notice">
+          <strong>Creator registration is being prepared</strong>
+          <p>Applications, public listings, earnings and payouts are not open yet. We must first complete creator approval, country eligibility, payment settlement, legal and buyer-protection requirements.</p>
+        </div>
+        <p>We will publish supported countries and payout methods before opening seller registration. No application or payout information is being collected on this page.</p>
         <Link className="primary-button" href="/explore">Explore KAISALORA</Link>
         <Link className="secondary-button" href="/sell">Learn about selling</Link>
       </section>
