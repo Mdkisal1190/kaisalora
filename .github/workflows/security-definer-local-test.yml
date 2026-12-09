@@ -57,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/kaisalora-supabase-test"
-          supabase status --env --output-format text > "$RUNNER_TEMP/supabase-local.env"
+          supabase status --output env > "$RUNNER_TEMP/supabase-local.env"
           set -a
           source "$RUNNER_TEMP/supabase-local.env"
           set +a
