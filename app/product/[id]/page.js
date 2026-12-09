@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
-import ManualPayment from "./manual-payment";
-import StartConversationButton from "@/app/messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -25,17 +23,18 @@ export default async function ProductPage({ params }) {
 
   const supabase = await createClient();
   const { data: product, error } = await supabase.from("products")
-    .select("id,title,description,price,currency,created_at,seller_id,thumbnail_url")
+    .select("id,title,description,price,currency,created_at,owner_id,cover_image_path")
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
-  const [{ data: { user } }, { data: creator }, { data: siteSettings }] = await Promise.all([
-    supabase.auth.getUser(),
-    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle(),
-    supabase.from("site_settings").select("default_currency,bkash_number,nagad_number,payment_instructions,site_name,logo_url,tagline,footer_text").eq("id", 1).maybeSingle()
-  ]);
+  const { data: { user } } = await supabase.auth.getUser();
+  let coverUrl = null;
+  if (product.cover_image_path) {
+    const { data } = supabase.storage.from("kaisalvora-media").getPublicUrl(product.cover_image_path);
+    coverUrl = data?.publicUrl || null;
+  }
   const isFree = Number(product.price) === 0;
-  const currency = product.currency || siteSettings?.default_currency || "BDT";
+  const currency = product.currency || "BDT";
   const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
   return <main className="page-shell product-page">
@@ -44,45 +43,31 @@ export default async function ProductPage({ params }) {
       <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
       {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={"/login?next=" + encodeURIComponent("/product/" + id)}>Sign in</Link>}
     </header>
-
     <div className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/explore">Explore</Link><span>/</span><span>{product.title}</span></div>
-
     <section className="product-detail product-detail-premium">
       <div className="product-detail-visual">
         <div className="product-detail-media">
-          {product.thumbnail_url
-            ? <img src={product.thumbnail_url} alt={product.title + " cover"} />
-            : <div className="product-detail-art"><span>K.</span><small>KAISALORA DIGITAL PRODUCT</small></div>}
+          {coverUrl ? <img src={coverUrl} alt={product.title + " cover"} /> : <div className="product-detail-art"><span>K.</span><small>KAISALORA DIGITAL PRODUCT</small></div>}
         </div>
         <div className="product-visual-caption"><span className="product-live-dot" /> DIGITAL DOWNLOAD <span>•</span> INSTANT ACCESS</div>
       </div>
-
       <div className="product-detail-copy product-detail-premium-copy">
         <div className="eyebrow">THE KAISALORA MARKETPLACE</div>
         <h1>{product.title}</h1>
         <div className="product-detail-price">{formattedPrice}</div>
         <p className="product-long-description">{product.description || "A useful digital resource from the KAISALORA marketplace."}</p>
-
         <div className="product-benefits">
           <div><span>✓</span><p><strong>Digital product</strong><small>No physical item will be shipped.</small></p></div>
           <div><span>✓</span><p><strong>Secure access</strong><small>Files are delivered through your KAISALORA account.</small></p></div>
           <div><span>✓</span><p><strong>Made to be useful</strong><small>Explore the product details before continuing.</small></p></div>
         </div>
-
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
-          : <div className="product-checkout-panel"><div><strong>Manual mobile-wallet payment</strong><small>Choose bKash or Nagad where configured. Downloads unlock after admin verification.</small></div><ManualPayment productId={product.id} amount={product.price} currency={currency} bkashNumber={siteSettings?.bkash_number || ""} nagadNumber={siteSettings?.nagad_number || ""} paymentInstructions={siteSettings?.payment_instructions || ""} /></div>}
-
+          : <div className="product-checkout-panel"><div><strong>Paid checkout is being prepared</strong><small>Payments are temporarily unavailable while order and payment security are aligned. No payment will be collected yet.</small></div><button className="primary-button" disabled>Coming soon</button></div>}
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
     </section>
-
-    <section className="product-trust-strip">
-      <div><strong>CREATE.</strong><span>Tools for your next idea.</span></div>
-      <div><strong>DISCOVER.</strong><span>Find practical digital resources.</span></div>
-      <div><strong>SELL.</strong><span>Share your work with the world.</span></div>
-    </section>
-
+    <section className="product-trust-strip"><div><strong>CREATE.</strong><span>Tools for your next idea.</span></div><div><strong>DISCOVER.</strong><span>Find practical digital resources.</span></div><div><strong>SELL.</strong><span>Share your work with the world.</span></div></section>
     <footer className="product-page-footer"><Link className="logo" href="/">KAISALORA<span>.</span></Link><span>Create. Discover. Sell.</span><Link href="/explore">Explore marketplace ↗</Link></footer>
   </main>;
 }
