@@ -34,12 +34,13 @@ These functions currently set `search_path=public, auth`:
 
 Their inspected definitions schema-qualify application tables and Auth calls. A follow-up migration should set an empty search_path and fully qualify any remaining non-catalog references, then run function and manual-payment tests. Payment checkout remains disabled; this audit does not approve or activate manual payment.
 
-### 3. Add explicit NULL/self-review validation to admin RPCs
+### 3. Add explicit NULL validation to admin RPCs; decide self-review policy separately
 
-- `app_admin_set_role` validates `p_role NOT IN (...)` but does not explicitly reject NULL. In SQL, a NULL comparison can evaluate to NULL rather than TRUE; the profiles column constraints may reject the write, but the function should reject NULL explicitly.
-- `app_admin_review_creator` validates the status values but does not explicitly reject NULL or prevent an administrator from approving their own creator application. Add explicit validation and a second-review/independent-approval rule if self-review is disallowed by marketplace policy.
+- `app_admin_set_role` validates `p_role NOT IN (...)` but does not explicitly reject NULL. In SQL, a NULL comparison can evaluate to NULL rather than TRUE; downstream constraints may reject the write, but the function should reject NULL explicitly.
+- `app_admin_review_creator` validates the status values but does not explicitly reject NULL. The draft hardening SQL adds explicit NULL checks for the user ID and decision.
+- Whether an administrator may review their own creator application is a governance decision, not silently imposed by this patch. Define an independent-review rule before opening creator onboarding if self-approval is not acceptable.
 
-These are hardening recommendations, not confirmed privilege-escalation exploits. Check table constraints and intended admin governance before implementation.
+These are hardening recommendations, not confirmed privilege-escalation exploits.
 
 ### 4. Earnings ledger needs refund/reversal design
 
