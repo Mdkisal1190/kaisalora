@@ -62,7 +62,7 @@ export default async function ProductPage({ params }) {
           <div><span>✓</span><p><strong>Made to be useful</strong><small>Explore the product details before continuing.</small></p></div>
         </div>
         {isFree
-          ? <div className="product-checkout-panel"><div><strong>Get this product for free</strong><small>Claim it securely and find your download in My account.</small></div><FreeClaimButton productId={product.id} /></div>
+          ? <div className="product-checkout-panel"><div><strong>Free claim is being prepared</strong><small>Free products will be claimable after the secure order system is aligned with the live database.</small></div><FreeClaimButton /></div>
           : <div className="product-checkout-panel"><div><strong>Paid checkout is being prepared</strong><small>Payments are temporarily unavailable while order and payment security are aligned. No payment will be collected yet.</small></div><button className="primary-button" disabled>Coming soon</button></div>}
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
