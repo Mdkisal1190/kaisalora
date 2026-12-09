@@ -23,18 +23,12 @@ export default async function ProductPage({ params }) {
 
   const supabase = await createClient();
   const { data: product, error } = await supabase.from("products")
-    .select("id,title,description,price,currency,created_at,owner_id,cover_image_path")
+    .select("id,title,description,price,currency,created_at,seller_id,thumbnail_url")
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
   const { data: { user } } = await supabase.auth.getUser();
-  let coverUrl = null;
-  if (product.cover_image_path) {
-    const { data: signedCover } = await supabase.storage
-      .from("kaisalvora-media")
-      .createSignedUrl(product.cover_image_path, 3600);
-    coverUrl = signedCover?.signedUrl || null;
-  }
+  const coverUrl = product.thumbnail_url || null;
   const isFree = Number(product.price) === 0;
   const currency = product.currency || "BDT";
   const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
