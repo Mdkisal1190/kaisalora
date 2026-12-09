@@ -33,10 +33,10 @@ begin
 end $$;
 
 -- Harmless placeholders validate the four ALTER FUNCTION signatures.
-create or replace function public.app_admin_review_manual_bkash_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $ begin return; end $;
-create or replace function public.app_admin_review_manual_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $ begin return; end $;
-create or replace function public.app_submit_manual_bkash_payment(uuid,text) returns void language plpgsql security definer set search_path to 'public','auth' as $ begin return; end $;
-create or replace function public.app_submit_manual_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $ begin return; end $;
+create or replace function public.app_admin_review_manual_bkash_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $$ begin return; end $$;
+create or replace function public.app_admin_review_manual_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $$ begin return; end $$;
+create or replace function public.app_submit_manual_bkash_payment(uuid,text) returns void language plpgsql security definer set search_path to 'public','auth' as $$ begin return; end $$;
+create or replace function public.app_submit_manual_payment(uuid,text,text) returns void language plpgsql security definer set search_path to 'public','auth' as $$ begin return; end $$;
 
 revoke all on function public.app_admin_set_role(uuid,text) from public,anon;
 revoke all on function public.app_admin_review_creator(uuid,text) from public,anon;
