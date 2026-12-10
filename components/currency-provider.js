@@ -96,7 +96,12 @@ export function CurrencySelector() {
 }
 
 export function Money({ amount, currency: sourceCurrency = "USD", className = "" }) {
-  const { displayMoney } = useCurrency();
+  const { currency, locale, rates } = useCurrency();
+  const source = String(sourceCurrency || "USD").toUpperCase();
   if (Number(amount) === 0) return <span className={className}>Free</span>;
-  return <span className={className}>{displayMoney(amount, sourceCurrency)}</span>;
+  const converted = convertAmount(amount, source, currency, rates);
+  if (converted === null) {
+    return <span className={className}>{formatCurrency(amount, source, locale)}{source !== currency ? <small className="price-conversion-note">Original listing price · rate unavailable</small> : null}</span>;
+  }
+  return <span className={className}>{formatCurrency(converted, currency, locale)}{source !== currency ? <small className="price-conversion-note">Approximate conversion · not the final checkout amount</small> : null}</span>;
 }
