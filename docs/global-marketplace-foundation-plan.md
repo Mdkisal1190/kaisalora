@@ -47,7 +47,22 @@ These observations are an application-code review, not a complete database/schem
 - Keep product's original currency visible; optionally show approximate local-currency display with rate timestamp and a note that it is not the final charge.
 - Add clear digital-delivery, refund, support and product compatibility information.
 
-### 4. Money, settlement and compliance (gated)
+### 4. Worldwide multi-currency experience
+
+Product decision: KAISALORA should support a multi-currency display experience, not a single-country currency lock.
+
+- Keep each product's listing amount and ISO 4217 currency code as its immutable source price; do not replace the source amount when a buyer changes display currency.
+- Default the browsing currency by reliable locale/country preference where available (for example, BDT for Bangladesh); let the buyer manually change and save their preferred display currency.
+- Use USD as the general fallback/reference display currency when a locale cannot be determined. This is a display default, not a requirement that every creator list or settle in USD.
+- Build the currency selector from a maintained ISO 4217 currency catalogue, but only show currencies for which the conversion source and formatting rules are available. Do not claim every currency is supported until verified.
+- Convert prices only for display using a trusted exchange-rate source; cache rates with an explicit effective timestamp, use locale-aware number formatting and currency-specific fraction digits, and disclose that displayed converted prices are estimates.
+- Store source amount/currency, displayed amount/currency, exchange-rate value/source/timestamp, and eventual charged amount/currency as separate fields when checkout is approved. Never calculate a charge from a stale display conversion.
+- Preserve zero-decimal and three-decimal currency rules and use safe decimal/minor-unit handling; avoid floating-point arithmetic for money calculations.
+- A buyer's display currency does not guarantee that their card/wallet can be charged in that currency. The final charge currency must be one the approved provider supports for that buyer, merchant and transaction.
+- Creator earnings must be accounted for in the actual transaction/ledger currency. A creator may withdraw only through a payout country and settlement currency explicitly supported by the approved provider; conversion, fees, reserves and payout limits must be disclosed.
+- Do not promise that every creator can receive funds in their own local currency or withdraw directly to any personal wallet/bank. That depends on provider contracts, legal eligibility and verified payout rails.
+
+### 5. Money, settlement and compliance (gated)
 Before paid transactions or creator payouts:
 - Obtain written approval and production credentials from a payment provider that explicitly supports the platform's marketplace/split-settlement model and the relevant countries.
 - Confirm who is merchant of record, who collects buyer funds, who handles refunds/chargebacks, and who is responsible for tax invoices and reporting.
