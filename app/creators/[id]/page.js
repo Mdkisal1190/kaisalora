@@ -118,9 +118,9 @@ export default async function CreatorProfilePage({ params }) {
 
         <aside className="creator-profile-sidebar">
           <section className="creator-contact-card">
-            <div className="eyebrow">CONTACT THE CREATOR</div>
+            <div className="eyebrow">CONTACT THE SELLER</div>
             <h2>Have a product question?</h2>
-            <p>Start a private conversation with this approved creator about their digital products.</p>
+            <p>Start a private conversation with this approved seller about their digital products.</p>
             <StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} />
             <div className="creator-contact-divider" />
             <div className="creator-contact-facts"><span><b>Marketplace</b> KAISALORA</span><span><b>Product type</b> Digital downloads</span><span><b>Profile</b> Public creator store</span></div>
