@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import StartConversationButton from "../../messages/start-conversation-button";
+import { CurrencySelector, Money } from "@/components/currency-provider";
 
 function safeExternalUrl(value) {
   if (!value) return null;
@@ -12,11 +13,6 @@ function safeExternalUrl(value) {
   } catch {
     return null;
   }
-}
-
-function formatPrice(product) {
-  if (Number(product.price) === 0) return "Free";
-  return `${product.currency || "USD"} ${Number(product.price).toLocaleString("en", { maximumFractionDigits: 2 })}`;
 }
 
 export async function generateMetadata({ params }) {
@@ -68,6 +64,7 @@ export default async function CreatorProfilePage({ params }) {
       <header className="site-header">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
         <nav><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href="/messages">Messages</Link></nav>
+        <CurrencySelector />
         <Link className="login-button" href={user ? "/dashboard" : "/login"}>{user ? "My account" : "Sign in"}</Link>
       </header>
 
@@ -110,7 +107,7 @@ export default async function CreatorProfilePage({ params }) {
                     <div className="product-card-copy">
                       <h2>{product.title}</h2>
                       <p>{product.description || "A digital product from this creator."}</p>
-                      <div className="explore-card-bottom"><strong>{formatPrice(product)}</strong><span>View details ↗</span></div>
+                      <div className="explore-card-bottom"><strong><Money amount={product.price} currency={product.currency || "USD"} /></strong><span>View details ↗</span></div>
                     </div>
                   </Link>
                 ))}
