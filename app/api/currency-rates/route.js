@@ -1,0 +1,41 @@
+import { normalizeRateTable } from "@/lib/currency.mjs";
+
+export const revalidate = 86400;
+
+const RATE_SOURCES = [
+  "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json",
+  "https://latest.currency-api.pages.dev/v1/currencies/usd.min.json"
+];
+
+export async function GET() {
+  for (const url of RATE_SOURCES) {
+    try {
+      const response = await fetch(url, {
+        next: { revalidate: 86400 },
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const rates = normalizeRateTable(data?.usd);
+      if (!rates) continue;
+
+      return Response.json({
+        base: "USD",
+        rates,
+        updatedAt: data.date || response.headers.get("last-modified") || null,
+        provider: "fawazahmed0/exchange-api",
+        indicativeOnly: true,
+        updateFrequency: "daily"
+      }, {
+        headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=172800" }
+      });
+    } catch {
+      // Try the documented Cloudflare Pages mirror if the primary CDN is unavailable.
+    }
+  }
+
+  return Response.json(
+    { error: "Exchange rates are temporarily unavailable." },
+    { status: 502, headers: { "Cache-Control": "no-store" } }
+  );
+}

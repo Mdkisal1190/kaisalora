@@ -44,7 +44,7 @@ export default function ContactPage() {
       <section className="content-panel" aria-label="KAISALORA support information">
         <div className="help-notice">
           <strong>Official support contact is being prepared</strong>
-          <p>We will publish a dedicated business contact channel after the marketplace's operating arrangements are finalized. Until then, use the Help &amp; FAQ page for current feature information. Do not send money, passwords, one-time codes or identity documents to unofficial accounts claiming to represent KAISALORA.</p>
+          <p>We will publish a dedicated business contact channel after the marketplace&apos;s operating arrangements are finalized. Until then, use the Help &amp; FAQ page for current feature information. Do not send money, passwords, one-time codes or identity documents to unofficial accounts claiming to represent KAISALORA.</p>
           <Link className="text-link" href="/help">Read Help &amp; FAQ ↗</Link>
         </div>
 
