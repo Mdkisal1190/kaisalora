@@ -1,4 +1,5 @@
 import HomeHeader from "./home-header";
+import { Money } from "@/components/currency-provider";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -114,7 +115,7 @@ export default async function Home() {
             {products.map((product) => (
               <a className="home-product-card" href={`/product/${product.id}`} key={product.id}>
                 <div className="home-product-image">{product.cover_url ? <img src={product.cover_url} alt={product.title + " cover"} loading="lazy" /> : <div className="home-product-placeholder">K.</div>}</div>
-                <div className="home-product-info"><span>DIGITAL DOWNLOAD</span><h3>{product.title}</h3><strong>{Number(product.price) === 0 ? "Free" : `${product.currency || "USD"} ${product.price}`}</strong></div>
+                <div className="home-product-info"><span>DIGITAL DOWNLOAD</span><h3>{product.title}</h3><strong><Money amount={product.price} currency={product.currency || "USD"} /></strong></div>
               </a>
             ))}
           </div>
