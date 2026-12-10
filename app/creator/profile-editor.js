@@ -53,6 +53,25 @@ export default function CreatorProfileEditor({ initialProfile, userId }) {
     }
   }
 
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user || user.id !== userId) throw new Error("Please sign in again.");
+      const { error } = await supabase.from("creators").update({ avatar_url: null }).eq("id", user.id);
+      if (error) throw error;
+      setAvatarUrl("");
+      setMessage("Profile photo removed. Your initials will be shown instead.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Profile photo could not be removed.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   async function save(event) {
     event.preventDefault();
     setMessage("");
@@ -93,7 +112,7 @@ export default function CreatorProfileEditor({ initialProfile, userId }) {
       <form className="creator-profile-form" onSubmit={save}>
         <div className="creator-avatar-editor">
           {avatarUrl ? <img src={avatarUrl} alt="Creator profile" /> : <span>{(storeName || "K").slice(0, 1).toUpperCase()}</span>}
-          <div><strong>Profile picture</strong><small>JPG, PNG or WEBP · Maximum 5 MB</small><label className="creator-avatar-picker">{avatarBusy ? "Uploading…" : "Upload photo"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={uploadAvatar} /></label></div>
+          <div><strong>Profile picture</strong><small>JPG, PNG or WEBP · Maximum 5 MB</small><label className="creator-avatar-picker">{avatarBusy ? "Please wait…" : "Upload photo"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={uploadAvatar} /></label>{avatarUrl ? <button className="secondary-button" type="button" disabled={avatarBusy} onClick={removeAvatar}>Remove photo</button> : null}</div>
         </div>
         <label>Public store name<input value={storeName} onChange={event=>setStoreName(event.target.value)} required minLength={2} maxLength={80} /></label>
         <label>About your store<textarea value={bio} onChange={event=>setBio(event.target.value)} rows={4} maxLength={1000} placeholder="Tell visitors what you create and who your products help." /></label>
