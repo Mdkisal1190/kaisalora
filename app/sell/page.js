@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Sell worldwide | KAISALORA",
-  description: "KAISALORA&apos;s goal is to welcome digital creators from around the world. Seller onboarding is being prepared.",
+  description: "KAISALORA's goal is to welcome digital creators from around the world. Seller onboarding is being prepared.",
 };
 
 export default function SellPage() {
@@ -16,7 +16,7 @@ export default function SellPage() {
       <section className="page-intro">
         <div className="eyebrow">A WORLDWIDE CREATOR COMMUNITY</div>
         <h1>Share your digital work with the world.</h1>
-        <p>KAISALORA's goal is to welcome creators and digital-product sellers from every country, so they can reach buyers around the world.</p>
+        <p>KAISALORA&apos;s goal is to welcome creators and digital-product sellers from every country, so they can reach buyers around the world.</p>
         <div className="help-notice">
           <strong>Seller onboarding is not open yet</strong>
           <p>We are preparing creator approval, marketplace rules, supported-country checks, payment settlement and payouts before accepting public seller registrations. No country is being promised as payment-ready today.</p>
