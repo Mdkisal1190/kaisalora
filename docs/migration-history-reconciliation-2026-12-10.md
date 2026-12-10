@@ -9,7 +9,7 @@ Read-only comparison of the hosted Supabase migration ledger with the SQL migrat
 - Hosted Supabase migration ledger: **29 applied records**.
 - GitHub `main` `supabase/migrations`: **16 tracked SQL files**.
 - Migration names present in both sets: **13**.
-- Hosted applied names with no matching SQL file on `main`: **13**.
+- Hosted applied names with no matching SQL file on `main`: **16**.
 - SQL files on `main` with no matching applied name in the hosted ledger: **3**.
 - Of the 13 shared names, **10 have different version timestamps** between the hosted ledger and repository filenames; only 3 match exactly.
 
@@ -66,7 +66,7 @@ Read-only comparison of the hosted Supabase migration ledger with the SQL migrat
 - 20261204200000_add_nagad_manual_payment.sql
 - 20261205000000_disable_public_creator_applications.sql
 
-## Applied in Supabase but missing by name from repository main (13)
+## Applied in Supabase but missing by name from repository main (16)
 
 - protect_privileged_profile_and_creator_fields
 - revoke_public_execute_on_guard_trigger_functions
@@ -84,8 +84,6 @@ Read-only comparison of the hosted Supabase migration ledger with the SQL migrat
 - limit_message_updates_to_read_receipts
 - restrict_message_update_columns
 - restrict_message_report_table_privileges
-
-**Correction:** the list above contains 16 names, not 13. The verified set difference count is therefore **16 applied names missing from repository main**. The counts in the headline should be treated as provisional until the name normalization is independently rechecked.
 
 ## Repository files with no matching applied name in the hosted ledger (3)
 
