@@ -6,12 +6,14 @@ import { isSupabaseConfigured } from "@/lib/env";
 
 export const metadata = { title: "Conversation | KAISALORA" };
 
-export default async function ConversationPage({ params }) {
+export default async function ConversationPage({ params, searchParams }) {
   if (!isSupabaseConfigured) {
     return <main className="page-shell"><section className="empty-state"><h1>Messaging is being prepared</h1><Link href="/">Back home</Link></section></main>;
   }
 
   const { id } = await params;
+  const query = await searchParams;
+  const requestedProductId = typeof query?.product === "string" ? query.product : null;
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login?next=" + encodeURIComponent("/messages/" + id));
@@ -36,6 +38,18 @@ export default async function ConversationPage({ params }) {
   }
   const otherName = counterpart?.display_name || (isCreator ? "Buyer" : "Seller");
   const otherAvatar = counterpart?.avatar_url || null;
+
+  const { data: productContextRow } = requestedProductId && !isCreator
+    ? await supabase.from("products").select("id,title,thumbnail_url,price,currency").eq("id", requestedProductId).eq("seller_id", conversation.creator_id).eq("status", "published").maybeSingle()
+    : { data: null };
+
+  const productContext = productContextRow ? {
+    id: productContextRow.id,
+    title: productContextRow.title,
+    thumbnailUrl: productContextRow.thumbnail_url,
+    price: productContextRow.price,
+    currency: productContextRow.currency
+  } : null;
 
   const { data: initialMessages, error: messagesError } = await supabase
     .from("messages")
