@@ -62,7 +62,7 @@ This is an updated code/schema readiness audit, not a formal penetration test or
 - Inbox and conversation routes now call this RPC so a seller can see the buyer's display name/avatar and a buyer can see the seller's store name/avatar, without broadening direct SELECT access to `profiles`.
 - The migration is **not applied**. Because the hosted migration ledger is materially out of sync and the exact SQL sources for 16 applied migrations remain unrecovered, it must not be deployed until the migration history is reconciled and this function is reviewed/tested on a disposable database.
 - Buyer and seller profile-photo editors now disclose that the existing `product-media` bucket is public. Users should upload only photos they are comfortable sharing publicly. Buyer avatar URLs are not otherwise exposed through direct `profiles` table SELECT policies.
-- No product-specific context is attached to conversations yet. The current schema has one conversation per buyer/seller pair; product context needs a deliberate data-model decision rather than a superficial query parameter.
+- Product-page inquiries now carry a verified product context in the first message body (title plus product URL) without changing the existing one-thread-per-buyer/seller schema. The conversation route rechecks that the product is still published and belongs to the conversation seller before rendering the context card. Product context is not a dedicated foreign-key field; that would require a separately reviewed schema migration.
 
 
 ### Counterpart RPC rollback-only validation
