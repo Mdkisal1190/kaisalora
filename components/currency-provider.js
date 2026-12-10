@@ -16,7 +16,7 @@ export function CurrencyProvider({ children }) {
   useEffect(() => {
     const browserLocale = navigator.languages?.[0] || navigator.language || "en-US";
     setLocale(browserLocale);
-    let preferred = currencyForLocale(browserLocale);
+    let preferred = currencyForLocale(browserLocale, Intl.DateTimeFormat().resolvedOptions().timeZone);
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) preferred = saved.toUpperCase();
