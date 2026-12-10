@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
-import StartConversationButton from "@/app/messages/start-conversation-button";
+import StartConversationButton from "../../messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
