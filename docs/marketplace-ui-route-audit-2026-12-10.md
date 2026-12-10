@@ -32,8 +32,13 @@ Initial inspection found that the product detail page did not render creator con
 6. Test with a buyer account, an approved creator account, a pending creator, an unrelated user and a signed-out visitor.
 7. Verify mobile layout and that hidden/unpublished creator products cannot leak through profile queries.
 
+## Creator directory follow-up
+
+The draft branch now also replaces the static `app/creators/page.js` page with a directory query limited to approved creators and selected public fields. Cards link to the public creator storefront. The directory is still subject to current-head CI and public-RLS testing; no creator registration has been opened.
+
 ## Status
 
+- Approved creator directory: **implemented on draft branch; CI/RLS acceptance pending**.
 - Public creator profile route: **implemented on draft branch; CI/RLS acceptance pending**.
 - Product page creator/contact block: **implemented on draft branch; starts a general thread without product context**.
 - Start-conversation component: **mounted on both inspected public entry points in draft code; live account tests pending**.
