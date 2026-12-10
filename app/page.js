@@ -68,7 +68,7 @@ export default async function Home() {
           <p>{siteSettings.hero_description}</p>
           <p className="global-market-note">For buyers and creators around the world. English is our primary language.</p>
           <div className="hero-actions">
-            <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
+            <Link className="primary-button" href="/explore">Explore marketplace <span>↗</span></Link>
           </div>
           <div className="hero-proof"><span>CREATE</span><i /> <span>DISCOVER</span><i /> <span>SELL</span></div>
         </div>
