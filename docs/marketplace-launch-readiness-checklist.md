@@ -111,3 +111,14 @@ Until every relevant gate is satisfied: no live checkout, no collection of custo
 ## Current honest conclusion
 
 The messaging routes have been connected in draft code and the implementation commit passed configured lint/build/dependency checks. This does not establish production readiness. Live two-account tests, migration-history recovery, product-context messaging, and payment/legal approval remain open gates. No production database, deployment, checkout or payout changes are authorized by this checklist.
+
+
+## Multi-currency acceptance checks
+- [ ] Confirm Bangladesh browser defaults to BDT when locale or timezone identifies Bangladesh; verify manual override persists after reload.
+- [ ] Confirm supported currency options come from the live rate response and unavailable currencies do not silently convert.
+- [ ] Verify homepage, Explore cards and product details show the selected display currency while creator listing amount/currency remain unchanged in the database.
+- [ ] Verify zero-decimal JPY/KRW, two-decimal USD/EUR/BDT and three-decimal KWD/BHD formatting.
+- [ ] Verify stale/unavailable rate provider falls back to original listing currency and does not block browsing.
+- [ ] Confirm converted prices are indicative and never used as payment amounts.
+- [ ] Confirm historical orders, creator earnings and payout records retain their transaction/ledger currency; do not convert balances into a misleading spendable amount.
+- [ ] Keep checkout, refunds, commission settlement and creator withdrawals disabled until provider and legal approval.
