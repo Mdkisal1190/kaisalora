@@ -19,6 +19,9 @@ Latest fully verified implementation commit: `f363b9bfd98ba90334cdc128a1ef7f0b95
 
 ## 2. Marketplace roles and catalogue
 
+- [ ] Implement the public creator profile route; the current `app/creators/[id]/page.js` is a redirect placeholder.
+- [ ] Add a reachable buyer-to-creator contact entry point; the inspected product detail page does not currently render the start-conversation component.
+- [ ] Design product-context messaging only after migration-history reconciliation and a reviewed nullable `conversations.product_id` migration.
 - [ ] Verify KAISALORA-owned products and approved creator products appear in the same catalogue without confusing ownership.
 - [ ] Verify each public creator profile shows only approved, intentionally public fields.
 - [ ] Verify private email, identity, banking, payout, moderation and account-security fields never appear in public responses.
@@ -56,7 +59,7 @@ Use two separate controlled test accounts: one buyer and one approved creator. N
 - Inbox and conversation routes are implemented only in draft PR #26.
 - Conversation/message reads use the public anon-key client and rely on existing row-level security. Do not replace this with service-role reads.
 - Creator-side inbox labels the buyer as “Customer” because the current profile policy does not permit exposing customer profile details to creators. Preserve that privacy boundary unless a reviewed, minimal public-display policy is intentionally designed.
-- Product-linked messaging is not implemented because the hosted `conversations` table has no `product_id`.
+- Product-linked messaging is not implemented because the hosted `conversations` table has no `product_id`. The product detail page also does not currently render a creator-contact action, and the inspected `/creators/[id]` route redirects to the homepage. See `docs/marketplace-ui-route-audit-2026-12-10.md`.
 - Do not add a product foreign key or apply DDL until migration history has been reconciled.
 - The chat UI uses private storage and one-hour signed URLs; verify the actual expiry and object policies with separate accounts.
 - Add abuse throttling, retention rules and moderator audit controls before opening messaging to the public.
