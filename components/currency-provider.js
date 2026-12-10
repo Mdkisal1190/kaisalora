@@ -103,5 +103,5 @@ export function Money({ amount, currency: sourceCurrency = "USD", className = ""
   if (converted === null) {
     return <span className={className}>{formatCurrency(amount, source, locale)}{source !== currency ? <small className="price-conversion-note">Original listing price · rate unavailable</small> : null}</span>;
   }
-  return <span className={className}>{formatCurrency(converted, currency, locale)}{source !== currency ? <small className="price-conversion-note">Approximate conversion · not the final checkout amount</small> : null}</span>;
+  return <span className={className}>{formatCurrency(converted, currency, locale)}{source !== currency ? <small className="price-conversion-note">Approximate conversion · original listing: {formatCurrency(amount, source, locale)} · not the final checkout amount</small> : null}</span>;
 }
