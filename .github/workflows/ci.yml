@@ -10,7 +10,6 @@ on:
       - buyer-schema-compatibility
       - live-schema-homepage-assets
       - launch-and-android-readiness
-      - global-marketplace-foundation-plan
   push:
     branches:
       - main
