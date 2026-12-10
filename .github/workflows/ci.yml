@@ -20,6 +20,7 @@ on:
       - live-schema-homepage-assets
       - launch-and-android-readiness
       - integration/live-schema-homepage-assets-clean
+      - global-marketplace-foundation-plan
 
 permissions:
   contents: read
