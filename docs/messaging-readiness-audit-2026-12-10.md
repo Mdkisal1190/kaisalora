@@ -54,3 +54,12 @@ Messaging routes have been connected in draft PR #26, but messaging is **not lau
 - Inbox and chat pass end-to-end tests on mobile and desktop.
 
 This is an updated code/schema readiness audit, not a formal penetration test or proof that messaging is live. No production privileges, policies, triggers, data, checkout, payout or deployment settings were changed.
+
+
+## Follow-up profile visibility work (draft only)
+
+- Added a narrowly scoped SQL migration draft, `20261210120000_conversation_counterpart_public_profiles.sql`, defining `get_my_conversation_counterpart_profiles()`. It returns only conversation ID, counterpart ID, display name, avatar URL, and whether the counterpart is a creator; it requires an authenticated participant and does not return email, bio, or other profile fields.
+- Inbox and conversation routes now call this RPC so a seller can see the buyer's display name/avatar and a buyer can see the seller's store name/avatar, without broadening direct SELECT access to `profiles`.
+- The migration is **not applied**. Because the hosted migration ledger is materially out of sync and the exact SQL sources for 16 applied migrations remain unrecovered, it must not be deployed until the migration history is reconciled and this function is reviewed/tested on a disposable database.
+- Buyer and seller profile-photo editors now disclose that the existing `product-media` bucket is public. Users should upload only photos they are comfortable sharing publicly. Buyer avatar URLs are not otherwise exposed through direct `profiles` table SELECT policies.
+- No product-specific context is attached to conversations yet. The current schema has one conversation per buyer/seller pair; product context needs a deliberate data-model decision rather than a superficial query parameter.
