@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
-export default function Chat({ conversationId, currentUserId, otherName, otherAvatar, initialMessages, isCreator }) {
+export default function Chat({ conversationId, currentUserId, otherName, otherAvatar, initialMessages, isCreator, productContext = null }) {
   const [messages, setMessages] = useState(initialMessages || []);
+  const [contextPending, setContextPending] = useState(Boolean(productContext));
   const [draft, setDraft] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -108,15 +109,20 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
           attachment_size: selectedFile.size
         };
       }
+      const contextIntro = productContext && contextPending
+        ? `About this product: ${productContext.title} (/product/${productContext.id})`
+        : "";
+      const messageBody = [contextIntro, body || (selectedFile ? "Shared an attachment." : "")].filter(Boolean).join("\n\n") || "Attachment";
       const { error } = await client.from("messages").insert({
         conversation_id: conversationId,
         sender_id: user.id,
-        body: body || "Attachment",
+        body: messageBody,
         ...(attachment || {})
       });
       if (error) throw error;
       setDraft("");
       setSelectedFile(null);
+      if (contextIntro) setContextPending(false);
       if (fileInput.current) fileInput.current.value = "";
       await refreshMessages(client);
     } catch (e) {
@@ -170,6 +176,10 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/messages">Inbox</Link><Link href="/dashboard">My account</Link></nav></header>
     <section className="chat-shell">
       <div className="chat-topbar"><Link href="/messages" className="chat-back">← Inbox</Link><div className="chat-person">{otherAvatar ? <img src={otherAvatar} alt="" /> : <span>{(otherName || "K").slice(0,1).toUpperCase()}</span>}<div><strong>{otherName || (isCreator ? "Buyer" : "Seller")}</strong><small>KAISALORA messages</small></div></div><button type="button" className="chat-more" onClick={blockUser} disabled={blocked}>{blocked ? "Blocked" : "Block"}</button></div>
+      {productContext && <Link className="chat-product-context" href={"/product/" + productContext.id}>
+        {productContext.thumbnailUrl ? <img src={productContext.thumbnailUrl} alt="" /> : <span className="chat-product-placeholder">K.</span>}
+        <span><small>{contextPending ? "YOUR MESSAGE WILL INCLUDE THIS PRODUCT" : "PRODUCT CONTEXT"}</small><strong>{productContext.title}</strong><em>View product ↗</em></span>
+      </Link>}
       <div className="chat-messages">
         {!messages.length && <div className="chat-empty"><strong>Start the conversation</strong><p>Introduce yourself and ask your question.</p></div>}
         {messages.map(message => <article className={"chat-bubble " + (message.sender_id === currentUserId ? "mine" : "theirs")} key={message.id}>
