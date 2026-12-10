@@ -9,6 +9,7 @@ test("locale defaults select a familiar local currency", () => {
   assert.equal(currencyForLocale("en-IN"), "INR");
   assert.equal(currencyForLocale("en-GB"), "GBP");
   assert.equal(currencyForLocale("en-US"), "USD");
+  assert.equal(currencyForLocale("en-US", "Asia/Dhaka"), "BDT");
   assert.equal(currencyForLocale("invalid"), "USD");
 });
 
