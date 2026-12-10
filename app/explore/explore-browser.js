@@ -69,7 +69,7 @@ export default function ExploreBrowser({ products }) {
               <div className="product-card-copy">
                 <h2>{product.title}</h2>
                 <p>{product.description || "A digital resource from the KAISALORA marketplace."}</p>
-                <div className="explore-card-bottom"><strong>{money(product)}</strong><span>View details <b>↗</b></span></div>
+                <div className="explore-card-bottom"><strong><Money amount={product.price} currency={product.currency || "USD"} /></strong><span>View details <b>↗</b></span></div>
               </div>
             </Link>
           ))}
