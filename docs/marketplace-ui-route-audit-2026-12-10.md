@@ -8,19 +8,19 @@ Scope: read-only inspection of the draft branch's Next.js route files. No app co
 
 ### 1. Public creator profile route is currently a placeholder
 
-Inspected `app/creators/[id]/page.js`. It immediately redirects visitors to the homepage and does not load a creator profile.
+Initial inspection found that `app/creators/[id]/page.js` immediately redirected visitors to the homepage. The draft branch has since replaced that placeholder with a public approved-creator storefront query that selects only public profile fields and published products. The updated route has not yet passed current-head CI or live RLS tests.
 
-**Impact:** the planned public creator store/profile experience is not implemented at this route. Do not describe public creator storefronts as available.
+**Impact:** the profile route is now implemented in draft code, but must not be described as live or launch-ready until CI and access-control tests pass.
 
 ### 2. Product page has no creator-contact entry point
 
-Inspected `app/product/[id]/page.js`. It loads published product fields including `seller_id`, but the rendered page does not show the creator identity or mount `StartConversationButton`.
+Initial inspection found that the product detail page did not render creator contact. The draft branch now looks up the approved creator for the product seller and renders `StartConversationButton`. This creates or reuses a general creator conversation; it does not attach product context because the hosted `conversations` table has no `product_id`. Current-head CI and live RLS tests remain pending.
 
-**Impact:** buyers cannot start a conversation directly from the product detail page through the current implementation. Product-linked conversation context is also unavailable because the hosted `conversations` table has no `product_id`.
+**Impact:** buyer-to-creator contact is now reachable from product details in draft code, but the conversation does not automatically identify the product that prompted it.
 
 ### 3. Start-conversation component exists but needs a reachable, reviewed route
 
-`app/messages/start-conversation-button.js` can find or create a buyer-to-creator conversation and navigate to its chat. It checks sign-in and handles a duplicate-create race. However, the inspected public creator route redirects home, and the inspected product page does not render this component. The existence of the component alone does not make buyer contact discoverable.
+`app/messages/start-conversation-button.js` can find or create a buyer-to-creator conversation and navigate to its chat. It checks sign-in and handles a duplicate-create race. However, the inspected public creator route redirects home, and the inspected product page does not render this component. The component is now mounted from both the public creator profile and product detail page in draft code. Verify both entry points with buyer, creator, pending-creator and signed-out test accounts.
 
 ## Safe implementation sequence
 
@@ -34,8 +34,8 @@ Inspected `app/product/[id]/page.js`. It loads published product fields includin
 
 ## Status
 
-- Public creator profile route: **not implemented** (redirect placeholder).
-- Product page creator/contact block: **not implemented**.
-- Start-conversation component: **implemented on draft branch, but inspected public entry routes do not currently expose it**.
+- Public creator profile route: **implemented on draft branch; CI/RLS acceptance pending**.
+- Product page creator/contact block: **implemented on draft branch; starts a general thread without product context**.
+- Start-conversation component: **mounted on both inspected public entry points in draft code; live account tests pending**.
 - Product-linked conversations: **blocked by schema gap and migration-history reconciliation**.
 - No production database, checkout, payout, or deployment changes made.
