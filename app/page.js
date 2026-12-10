@@ -1,6 +1,6 @@
 import HomeHeader from "./home-header";
-import { Money } from "@/components/currency-provider";
 import Link from "next/link";
+import { Money } from "@/components/currency-provider";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
@@ -91,16 +91,16 @@ export default async function Home() {
       <section className="home-section home-categories" id="categories">
         <div className="section-heading">
           <div><div className="eyebrow">FIND YOUR NEXT RESOURCE</div><h2>Explore by category</h2></div>
-          <a className="text-link" href="/explore">Browse marketplace ↗</a>
+          <Link className="text-link" href="/explore">Browse marketplace ↗</Link>
         </div>
         <div className="category-grid home-category-grid">
           {categories.map((category) => (
-            <a className="category-card home-category-card" href="/explore" key={category.name}>
+            <Link className="category-card home-category-card" href="/explore" key={category.name}>
               <span className="category-number">{category.mark}</span>
               <h3>{category.name}</h3>
               <p>{category.detail}</p>
               <span className="category-arrow">↗</span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -109,14 +109,14 @@ export default async function Home() {
         <section className="home-section home-featured">
           <div className="section-heading">
             <div><div className="eyebrow">A GOOD PLACE TO BEGIN</div><h2>Featured discoveries</h2></div>
-            <a className="text-link" href="/explore">See all products ↗</a>
+            <Link className="text-link" href="/explore">See all products ↗</Link>
           </div>
           <div className="home-product-grid">
             {products.map((product) => (
-              <a className="home-product-card" href={`/product/${product.id}`} key={product.id}>
+              <Link className="home-product-card" href={`/product/${product.id}`} key={product.id}>
                 <div className="home-product-image">{product.cover_url ? <img src={product.cover_url} alt={product.title + " cover"} loading="lazy" /> : <div className="home-product-placeholder">K.</div>}</div>
                 <div className="home-product-info"><span>DIGITAL DOWNLOAD</span><h3>{product.title}</h3><strong><Money amount={product.price} currency={product.currency || "USD"} /></strong></div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
