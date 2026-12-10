@@ -1,7 +1,9 @@
 name: KAISALORA isolated Supabase SQL test
 
 on:
-  pull_request:
+  push:
+    branches:
+      - test/security-definer-local-supabase
   workflow_dispatch:
 
 permissions:
