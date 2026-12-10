@@ -40,7 +40,6 @@ export default async function MessagesPage() {
 
   const rows = conversations || [];
   const ids = rows.map((row) => row.id);
-  const creatorIds = [...new Set(rows.filter((row) => row.creator_id !== user.id).map((row) => row.creator_id))];
 
   const [{ data: latestMessages }, { data: counterpartProfiles }] = await Promise.all([
     ids.length
