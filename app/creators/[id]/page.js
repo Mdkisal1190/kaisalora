@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
-import StartConversationButton from "../start-conversation-button";
+import StartConversationButton from "../../messages/start-conversation-button";
 
 function safeExternalUrl(value) {
   if (!value) return null;
