@@ -65,12 +65,12 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     const file = event.target.files?.[0] || null;
     if (!file) return;
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setNotice("Sirf JPG, PNG, WEBP image ya PDF bhej sakte ho.");
+      setNotice("Only JPG, PNG, WEBP images or PDF files are allowed.");
       event.target.value = "";
       return;
     }
     if (file.size > MAX_ATTACHMENT_SIZE) {
-      setNotice("File 10 MB se chhoti honi chahiye.");
+      setNotice("File must be smaller than 10 MB.");
       event.target.value = "";
       return;
     }
@@ -82,7 +82,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     event.preventDefault();
     const body = draft.trim();
     if ((!body && !selectedFile) || busy || blocked) return;
-    if (body.length > 5000) { setNotice("Message 5,000 characters se chhota rakho."); return; }
+    if (body.length > 5000) { setNotice("Keep your message under 5,000 characters."); return; }
     setBusy(true); setNotice("");
     const client = supabaseRef.current || createClient();
     const { data: { user } } = await client.auth.getUser();
@@ -121,18 +121,18 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
       await refreshMessages(client);
     } catch (e) {
       if (uploadedPath) await client.storage.from("message-attachments").remove([uploadedPath]);
-      setNotice(e?.message || "Message send nahi hua.");
+      setNotice(e?.message || "Message could not be sent.");
     } finally { setBusy(false); }
   }
 
   async function blockUser() {
-    if (!confirm("Is user ko block karna hai? Is conversation mein naye messages band ho jayenge.")) return;
+    if (!confirm("Do you want to block this user? New messages in this conversation will be stopped.")) return;
     const client = supabaseRef.current || createClient();
     const { data: { user } } = await client.auth.getUser();
     if (!user || user.id !== currentUserId) { setNotice("Please sign in again."); return; }
     const { data: conversation, error: conversationError } = await client.from("conversations")
       .select("customer_id,creator_id").eq("id", conversationId).maybeSingle();
-    if (conversationError || !conversation) { setNotice("Conversation nahi mil rahi. Page refresh karke try karo."); return; }
+    if (conversationError || !conversation) { setNotice("Conversation not found. Refresh and try again."); return; }
     if (![conversation.customer_id, conversation.creator_id].includes(user.id)) {
       setNotice("You cannot block users outside this conversation."); return;
     }
@@ -144,11 +144,11 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
 
   async function reportMessage(messageId) {
     if (reportingId) return;
-    const reason = window.prompt("Report ka reason likho (3–1000 characters):");
+    const reason = window.prompt("Enter a reason for this report (3–1,000 characters):");
     if (reason === null) return;
     const cleanReason = reason.trim();
-    if (cleanReason.length < 3) { setNotice("Reason kam se kam 3 characters ka hona chahiye."); return; }
-    if (cleanReason.length > 1000) { setNotice("Report reason 1,000 characters se chhota rakho."); return; }
+    if (cleanReason.length < 3) { setNotice("Report reason must be at least 3 characters."); return; }
+    if (cleanReason.length > 1000) { setNotice("Keep the report reason under 1,000 characters."); return; }
     setReportingId(messageId);
     const client = supabaseRef.current || createClient();
     try {
@@ -157,10 +157,10 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
       const { error } = await client.from("message_reports").insert({
         reporter_id: user.id, message_id: messageId, reason: cleanReason
       });
-      if (error?.code === "23505") setNotice("Aap is message ko pehle hi report kar chuke ho.");
-      else setNotice(error ? error.message : "Report submit ho gayi.");
+      if (error?.code === "23505") setNotice("You have already reported this message.");
+      else setNotice(error ? error.message : "Report submitted.");
     } catch (error) {
-      setNotice(error?.message || "Report submit nahi ho saki.");
+      setNotice(error?.message || "Report could not be submitted.");
     } finally {
       setReportingId("");
     }
@@ -169,14 +169,14 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
   return <main className="page-shell messages-page">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/messages">Inbox</Link><Link href="/dashboard">My account</Link></nav></header>
     <section className="chat-shell">
-      <div className="chat-topbar"><Link href="/messages" className="chat-back">← Inbox</Link><div className="chat-person">{otherAvatar ? <img src={otherAvatar} alt="" /> : <span>{(otherName || "K").slice(0,1).toUpperCase()}</span>}<div><strong>{otherName || (isCreator ? "Customer" : "Creator")}</strong><small>KAISALORA messages</small></div></div><button type="button" className="chat-more" onClick={blockUser} disabled={blocked}>{blocked ? "Blocked" : "Block"}</button></div>
+      <div className="chat-topbar"><Link href="/messages" className="chat-back">← Inbox</Link><div className="chat-person">{otherAvatar ? <img src={otherAvatar} alt="" /> : <span>{(otherName || "K").slice(0,1).toUpperCase()}</span>}<div><strong>{otherName || (isCreator ? "Buyer" : "Seller")}</strong><small>KAISALORA messages</small></div></div><button type="button" className="chat-more" onClick={blockUser} disabled={blocked}>{blocked ? "Blocked" : "Block"}</button></div>
       <div className="chat-messages">
         {!messages.length && <div className="chat-empty"><strong>Start the conversation</strong><p>Introduce yourself and ask your question.</p></div>}
         {messages.map(message => <article className={"chat-bubble " + (message.sender_id === currentUserId ? "mine" : "theirs")} key={message.id}>
           {message.body !== "Attachment" && <p>{message.body}</p>}
           {message.attachment_path && <div className="chat-attachment">
             {message.attachment_mime?.startsWith("image/") && message.attachment_url && <a href={message.attachment_url} target="_blank" rel="noreferrer"><img src={message.attachment_url} alt={message.attachment_name || "Shared image"} /></a>}
-            <div className="chat-attachment-info"><span>📎 {message.attachment_name || "Attachment"}</span><small>{Math.max(1, Math.round((message.attachment_size || 0) / 1024))} KB</small>{message.attachment_url ? <a href={message.attachment_url} target="_blank" rel="noreferrer" download={message.attachment_name || undefined}>Open / Download</a> : <small>File unavailable</small>}</div>
+            <div className="chat-attachment-info"><span>Attachment: {message.attachment_name || "File"}</span><small>{Math.max(1, Math.round((message.attachment_size || 0) / 1024))} KB</small>{message.attachment_url ? <a href={message.attachment_url} target="_blank" rel="noreferrer" download={message.attachment_name || undefined}>Open / Download</a> : <small>File unavailable</small>}</div>
           </div>}
           <div className="chat-message-meta"><time>{new Date(message.created_at).toLocaleString()}</time>{message.sender_id === currentUserId ? <span>{message.read_at ? "Seen" : "Sent"}</span> : <button type="button" onClick={() => reportMessage(message.id)} disabled={Boolean(reportingId)}>{reportingId === message.id ? "Reporting…" : "Report"}</button>}</div>
         </article>)}
