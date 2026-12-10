@@ -68,3 +68,14 @@ Do not apply this migration until original hosted migration SQL has been recover
 - Do not copy Fiverr branding, text, layout or proprietary assets. Use common marketplace patterns with KAISALORA's own design.
 - No freelance gig bidding, service milestones or escrow are assumed.
 - No payment collection, escrow, commission capture, creator balance withdrawal or payout is enabled.
+
+
+## Profile-photo implementation update (draft branch)
+
+- Buyer account dashboard now includes a self-service profile editor for display name and avatar.
+- Buyer avatar upload validates JPG/PNG/WEBP and a 5 MB limit, writes to the existing owner-prefixed `product-media` storage path, and updates only the signed-in user's `profiles.avatar_url` row.
+- Buyer avatar removal clears only the signed-in user's profile URL; initials are used as fallback. Old public media objects are not automatically deleted, avoiding unsafe deletion of a possibly reused URL.
+- Existing seller profile editor already uploaded to `creators.avatar_url`; it now also supports clearing the seller's avatar URL and initials fallback.
+- The hosted schema already contains nullable `profiles.avatar_url` and `creators.avatar_url`, and current self-update policies allow each user to update their own row. The existing `product-media` bucket policy restricts writes/deletes to the first path segment matching the authenticated user and permits public reads for product media.
+- These UI changes are committed to the open draft PR branch only. They have not been deployed or authenticated-tested. Profile photos are not yet exposed across every participant's chat/inbox view: creator-side visibility of buyer display names/photos is intentionally blocked by current profile SELECT privacy policy. Do not weaken that policy; design a minimal public-profile projection and reconcile migrations before changing it.
+- CI workflow now includes ESLint coverage for buyer dashboard and both profile editors. Latest-head workflow run must be checked before considering this complete.
