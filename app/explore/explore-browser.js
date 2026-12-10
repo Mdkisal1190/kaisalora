@@ -2,10 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-
-const money = (product) => Number(product.price) === 0
-  ? "Free"
-  : `${product.currency || "USD"} ${product.price}`;
+import { Money } from "@/components/currency-provider";
 
 export default function ExploreBrowser({ products }) {
   const [query, setQuery] = useState("");
@@ -58,7 +55,7 @@ export default function ExploreBrowser({ products }) {
               <div className="product-card-copy">
                 <h2>{product.title}</h2>
                 <p>{product.description || "A digital resource from the KAISALORA marketplace."}</p>
-                <div className="explore-card-bottom"><strong>{money(product)}</strong><span>View details <b>↗</b></span></div>
+                <div className="explore-card-bottom"><strong><Money amount={product.price} currency={product.currency || "USD"} /></strong><span>View details <b>↗</b></span></div>
               </div>
             </Link>
           ))}
