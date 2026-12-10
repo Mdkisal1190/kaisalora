@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import CreatorProfileEditor from "./profile-editor";
 import { createClient } from "@/lib/supabase/client";
+import { CURRENCY_CODES } from "@/lib/currency.mjs";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const MAX_COVER_SIZE = 5 * 1024 * 1024;
@@ -200,7 +201,7 @@ export default function CreatorWorkspace({ categories, initialProducts, initialE
         <div className="creator-form-heading"><div><div className="eyebrow">NEW LISTING</div><h2>Upload a product</h2><p>Give customers a clear idea of what they will receive.</p></div><span className="creator-step-tag">STEP 01</span></div>
         <label>Product title<input value={title} onChange={e=>setTitle(e.target.value)} required minLength={3} maxLength={120} placeholder="Example: Small Business Tracker" /></label>
         <label>Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} required>{categories.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-        <div className="creator-price-row"><label>Price<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} required /></label><label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}><option value="USD">USD</option><option value="BDT">BDT</option></select></label></div>
+        <div className="creator-price-row"><label>Price<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} required /></label><label>Listing currency<select value={currency} onChange={e=>setCurrency(e.target.value)}>{CURRENCY_CODES.map(code=><option value={code} key={code}>{code}</option>)}</select><small className="field-hint">This is your original listing currency. Buyers may see an indicative converted price.</small></label></div>
         <label>Description<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={5} maxLength={5000} placeholder="Explain what is included, who it helps and how customers can use it." /></label>
 
         <div className="creator-upload-block">
