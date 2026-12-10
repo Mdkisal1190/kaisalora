@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import SignOutButton from "@/app/sign-out";
+import BuyerProfileEditor from "./profile-editor";
 
 export const metadata = { title: "My account | KAISALORA" };
 
@@ -13,7 +14,7 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: orders, error }] = await Promise.all([
-    supabase.from("profiles").select("display_name,role").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("display_name,role,avatar_url").eq("id", user.id).maybeSingle(),
     supabase.from("orders").select("id,status,total_amount,currency,created_at").eq("customer_id", user.id).order("created_at", { ascending: false }).limit(20)
   ]);
 
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
   return <main className="page-shell">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell</Link>{profile?.role === "admin" && <Link href="/admin">Admin</Link>}</nav><SignOutButton /></header>
     <section className="page-intro"><div className="eyebrow">YOUR KAISALORA ACCOUNT</div><h1>Welcome{profile?.display_name ? `, ${profile.display_name}` : ""}</h1><p>{user.email}</p></section>
+    <BuyerProfileEditor userId={user.id} initialName={profile?.display_name || ""} initialAvatarUrl={profile?.avatar_url || ""} />
     <section className="dashboard-section"><div className="section-heading"><div><div className="eyebrow">ACCOUNT ACTIVITY</div><h2>My purchases & downloads</h2></div><Link className="secondary-button" href="/explore">Explore products</Link></div>
       {error ? <p className="form-message">Purchase history is temporarily unavailable.</p> : !orders?.length ? <div className="empty-state"><h2>No purchases yet</h2><p>Free products you claim and completed purchases will appear here.</p><Link className="primary-button" href="/explore">Explore products</Link></div> :
       <div className="orders-list">{visibleOrders.map(order=><article className="order-row order-row-expanded" key={order.id}>
