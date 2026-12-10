@@ -37,7 +37,10 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     supabaseRef.current = client;
     client.from("messages").update({ read_at: new Date().toISOString() })
       .eq("conversation_id", conversationId).neq("sender_id", currentUserId).is("read_at", null)
-      .then(() => refreshMessages(client));
+      .then(async ({ error }) => {
+        if (error) setNotice("Messages loaded, but read status could not be updated. Please refresh and try again.");
+        await refreshMessages(client);
+      });
     const channel = client.channel("conversation-" + conversationId)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, () => refreshMessages(client))
       .subscribe();

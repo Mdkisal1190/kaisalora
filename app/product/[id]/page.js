@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
+import StartConversationButton from "../../messages/start-conversation-button";
+import { CurrencySelector, Money } from "@/components/currency-provider";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -27,16 +29,18 @@ export default async function ProductPage({ params }) {
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: { user } }, { data: creator }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle()
+  ]);
   const coverUrl = product.thumbnail_url || null;
   const isFree = Number(product.price) === 0;
-  const currency = product.currency || "BDT";
-  const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
   return <main className="page-shell product-page">
     <header className="site-header product-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
       <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link><Link href="/trust">Trust &amp; Safety</Link></nav>
+      <CurrencySelector />
       {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={`/login?next=${encodeURIComponent("/product/" + id)}`}>Sign in</Link>}
     </header>
     <div className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/explore">Explore</Link><span>/</span><span>{product.title}</span></div>
@@ -50,7 +54,7 @@ export default async function ProductPage({ params }) {
       <div className="product-detail-copy product-detail-premium-copy">
         <div className="eyebrow">THE KAISALORA MARKETPLACE</div>
         <h1>{product.title}</h1>
-        <div className="product-detail-price">{formattedPrice}</div>
+        <div className="product-detail-price"><Money amount={product.price} currency={product.currency || "BDT"} /></div>
         <p className="product-long-description">{product.description || "A useful digital resource from the KAISALORA marketplace."}</p>
         <div className="product-benefits">
           <div><span>✓</span><p><strong>Digital product</strong><small>No physical item will be shipped.</small></p></div>
@@ -60,6 +64,7 @@ export default async function ProductPage({ params }) {
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Free claim is being prepared</strong><small>Free products will be claimable after the secure order system is aligned with the live database.</small></div><FreeClaimButton /></div>
           : <div className="product-checkout-panel"><div><strong>Paid checkout is being prepared</strong><small>Payments are temporarily unavailable while order and payment security are aligned. No payment will be collected yet.</small></div><button className="primary-button" disabled>Coming soon</button></div>}
+        {creator ? <div className="product-creator-contact"><span>Questions about this creator’s products?</span><strong>{creator.store_name || "KAISALORA Creator"}</strong><small>Opens a general creator chat; this product is not automatically attached to the conversation yet.</small><StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} /></div> : null}
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
     </section>

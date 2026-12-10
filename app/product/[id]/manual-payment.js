@@ -76,7 +76,7 @@ export default function ManualPayment({ productId, amount, currency, bkashNumber
         {paymentInstructions ? <p>{paymentInstructions}</p> : null}
         <p>Exact amount: <strong>{currency} {Number(amount).toLocaleString("en-BD", { maximumFractionDigits: 2 })}</strong></p>
         <p>Order: <strong>{orderId.slice(0, 8).toUpperCase()}</strong></p>
-        <p>Complete payment using the provider's supported business payment flow and keep the transaction ID.</p>
+        <p>Complete payment using the provider&apos;s supported business payment flow and keep the transaction ID.</p>
       </div>
       <form onSubmit={submitTransaction}>
         <label className="manual-payment-label" htmlFor="wallet-transaction-id">{method === "bkash" ? "bKash" : "Nagad"} Transaction ID</label>
