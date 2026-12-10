@@ -26,9 +26,9 @@ test("conversion safely declines unknown currencies and invalid amounts", () => 
 });
 
 test("Intl formatting respects currency-specific fraction digits", () => {
-  assert.match(formatCurrency(1234.5, "USD", "en-US"), /1,234\\.50/);
+  assert.match(formatCurrency(1234.5, "USD", "en-US"), /1,234\.50/);
   assert.match(formatCurrency(1234, "JPY", "ja-JP"), /1,234/);
-  assert.match(formatCurrency(1.234, "KWD", "en-KW"), /1\\.234/);
+  assert.match(formatCurrency(1.234, "KWD", "en-KW"), /1\.234/);
 });
 
 test("rate normalization keeps ISO currency codes and filters crypto tickers", () => {
