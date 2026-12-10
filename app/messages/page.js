@@ -42,20 +42,18 @@ export default async function MessagesPage() {
   const ids = rows.map((row) => row.id);
   const creatorIds = [...new Set(rows.filter((row) => row.creator_id !== user.id).map((row) => row.creator_id))];
 
-  const [{ data: latestMessages }, { data: creatorProfiles }] = await Promise.all([
+  const [{ data: latestMessages }, { data: counterpartProfiles }] = await Promise.all([
     ids.length
       ? supabase.from("messages").select("conversation_id,body,created_at,sender_id").in("conversation_id", ids).order("created_at", { ascending: false }).limit(300)
       : Promise.resolve({ data: [] }),
-    creatorIds.length
-      ? supabase.from("creators").select("id,store_name,avatar_url").in("id", creatorIds)
-      : Promise.resolve({ data: [] })
+    supabase.rpc("get_my_conversation_counterpart_profiles")
   ]);
 
   const latestByConversation = new Map();
   for (const message of latestMessages || []) {
     if (!latestByConversation.has(message.conversation_id)) latestByConversation.set(message.conversation_id, message);
   }
-  const creatorById = new Map((creatorProfiles || []).map((creator) => [creator.id, creator]));
+  const counterpartByConversation = new Map((counterpartProfiles || []).map((profile) => [profile.conversation_id, profile]));
 
   return (
     <main className="page-shell messages-page">
@@ -73,9 +71,9 @@ export default async function MessagesPage() {
           <div className="conversation-list">
             {rows.map((conversation) => {
               const isCreatorSide = conversation.creator_id === user.id;
-              const creator = creatorById.get(conversation.creator_id);
-              const name = isCreatorSide ? "Buyer" : (creator?.store_name || "Seller");
-              const avatar = isCreatorSide ? null : creator?.avatar_url;
+              const counterpart = counterpartByConversation.get(conversation.id);
+              const name = counterpart?.display_name || (isCreatorSide ? "Buyer" : "Seller");
+              const avatar = counterpart?.avatar_url || null;
               const lastMessage = latestByConversation.get(conversation.id);
               const timestamp = lastMessage?.created_at || conversation.last_message_at || conversation.created_at;
               return (
