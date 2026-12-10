@@ -1,3 +1,5 @@
+import { normalizeRateTable } from "@/lib/currency.mjs";
+
 export const revalidate = 86400;
 
 const RATE_SOURCES = [
@@ -14,20 +16,13 @@ export async function GET() {
       });
       if (!response.ok) continue;
       const data = await response.json();
-      const sourceRates = data?.usd;
-      if (!sourceRates || typeof sourceRates !== "object") continue;
-
-      const rates = Object.fromEntries(
-        Object.entries(sourceRates).filter(([code, rate]) =>
-          /^[a-z]{3}$/.test(code) && Number.isFinite(Number(rate)) && Number(rate) > 0
-        ).map(([code, rate]) => [code.toUpperCase(), Number(rate)])
-      );
-      if (!rates.USD || rates.USD !== 1) continue;
+      const rates = normalizeRateTable(data?.usd);
+      if (!rates) continue;
 
       return Response.json({
         base: "USD",
         rates,
-        updatedAt: response.headers.get("last-modified") || null,
+        updatedAt: data.date || response.headers.get("last-modified") || null,
         provider: "fawazahmed0/exchange-api",
         indicativeOnly: true,
         updateFrequency: "daily"
