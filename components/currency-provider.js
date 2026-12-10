@@ -90,18 +90,19 @@ export function CurrencySelector() {
         {!availableCurrencies.includes(currency) ? <option value={currency}>{currency}</option> : null}
         {availableCurrencies.map((code) => <option value={code} key={code}>{code}</option>)}
       </select>
-      <small>{rateStatus === "ready" ? `Indicative rates · updated ${rateUpdatedAt || "recently"}` : rateStatus === "loading" ? "Loading exchange rates…" : "Rates unavailable · showing original listing price"}</small>
+      <small>{rateStatus === "ready" ? `Daily indicative rates${rateUpdatedAt ? ` · source updated ${rateUpdatedAt}` : ""}` : rateStatus === "loading" ? "Loading daily exchange rates…" : "Rates unavailable · showing original listing price"}</small>
+      <small><a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noreferrer">Rate data source: fawazahmed0 exchange-api</a></small>
     </label>
   );
 }
 
 export function Money({ amount, currency: sourceCurrency = "USD", className = "" }) {
-  const { currency, locale, rates } = useCurrency();
+  const { currency, locale, rates, rateStatus } = useCurrency();
   const source = String(sourceCurrency || "USD").toUpperCase();
   if (Number(amount) === 0) return <span className={className}>Free</span>;
   const converted = convertAmount(amount, source, currency, rates);
   if (converted === null) {
-    return <span className={className}>{formatCurrency(amount, source, locale)}{source !== currency ? <small className="price-conversion-note">Original listing price · rate unavailable</small> : null}</span>;
+    return <span className={className}>{formatCurrency(amount, source, locale)}{source !== currency ? <small className="price-conversion-note">{rateStatus === "loading" ? "Loading rate · original listing price" : "Rate unavailable · original listing price"}</small> : null}</span>;
   }
   return <span className={className}>{formatCurrency(converted, currency, locale)}{source !== currency ? <small className="price-conversion-note">Approximate conversion · original listing: {formatCurrency(amount, source, locale)} · not the final checkout amount</small> : null}</span>;
 }
