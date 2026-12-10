@@ -28,7 +28,7 @@ export default async function ConversationPage({ params }) {
   const isCreator = conversation.creator_id === user.id;
   if (!isCreator && conversation.customer_id !== user.id) notFound();
 
-  let otherName = "Customer";
+  let otherName = "Buyer";
   let otherAvatar = null;
   if (!isCreator) {
     const { data: creator } = await supabase
@@ -37,7 +37,7 @@ export default async function ConversationPage({ params }) {
       .eq("id", conversation.creator_id)
       .eq("application_status", "approved")
       .maybeSingle();
-    otherName = creator?.store_name || "Creator";
+    otherName = creator?.store_name || "Seller";
     otherAvatar = creator?.avatar_url || null;
   }
 
