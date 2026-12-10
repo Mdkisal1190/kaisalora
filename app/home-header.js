@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CurrencySelector } from "@/components/currency-provider";
 
 export default function HomeHeader({ user, siteName = "KAISALORA", logoUrl = "" }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -18,6 +19,7 @@ export default function HomeHeader({ user, siteName = "KAISALORA", logoUrl = "" 
         <Link href="/sell" onClick={closeMenu}>Sell on KAISALORA</Link>
       </nav>
       <div className="home-header-actions">
+        <CurrencySelector />
         <Link className="login-button" href={user ? "/dashboard" : "/login"}>
           {user ? "My account" : "Sign in"}
         </Link>
