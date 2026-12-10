@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function StartConversationButton({ creatorId, currentUserId }) {
+export default function StartConversationButton({ creatorId, currentUserId, productId = null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export default function StartConversationButton({ creatorId, currentUserId }) {
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.push("/login?next=" + encodeURIComponent("/creators/" + creatorId)); return; }
+      if (!user) { const nextPath = productId ? "/product/" + productId : "/creators/" + creatorId; router.push("/login?next=" + encodeURIComponent(nextPath)); return; }
       const { data: existing, error: findError } = await supabase.from("conversations")
         .select("id").eq("customer_id", user.id).eq("creator_id", creatorId).maybeSingle();
       if (findError) throw findError;
@@ -33,7 +33,7 @@ export default function StartConversationButton({ creatorId, currentUserId }) {
           conversationId = retry.id;
         }
       }
-      router.push("/messages/" + conversationId);
+      router.push("/messages/" + conversationId + (productId ? "?product=" + encodeURIComponent(productId) : ""));
     } catch (e) { setError(e?.message || "Could not open this conversation."); }
     finally { setBusy(false); }
   }
