@@ -1,6 +1,6 @@
 # KAISALORA Global Marketplace Foundation Plan
 
-Status: implementation and audit plan on an unmerged draft branch. The currency display layer is implemented in draft code but is not deployed. This file does not enable payments, seller onboarding, payouts, or production database changes.
+Status: currency display is implemented on `main` and live on the Cloudflare Worker through PR #27. Creator directory, public storefronts and messaging remain on unmerged draft PR #26 and are not deployed. This file does not enable payments, seller onboarding, payouts, or production database changes.
 
 ## Product direction
 
