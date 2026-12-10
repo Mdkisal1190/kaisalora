@@ -49,6 +49,10 @@ These observations are an application-code review, not a complete database/schem
 
 ### 4. Worldwide multi-currency experience
 
+Implementation status (draft branch): the first buyer-facing display layer is implemented in code. It includes a USD-base exchange-rate API route with one-hour caching, locale/time-zone currency defaults, a manually selectable list populated from provider-supported ISO currency codes, a saved browser preference, and localized formatting on homepage, Explore cards and product detail pages. Creator listing currency choices include a broad ISO currency catalogue. Automated unit tests cover locale defaults, conversion math, invalid/missing rates, and zero-/two-/three-decimal formatting. This remains unmerged and undeployed pending CI and browser acceptance checks.
+
+
+
 Product decision: KAISALORA should support a multi-currency display experience, not a single-country currency lock.
 
 - Keep each product's listing amount and ISO 4217 currency code as its immutable source price; do not replace the source amount when a buyer changes display currency.
