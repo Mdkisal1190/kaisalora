@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CurrencySelector } from "@/components/currency-provider";
 
 export default function HomeHeader({ user, siteName = "KAISALORA", logoUrl = "" }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function HomeHeader({ user, siteName = "KAISALORA", logoUrl = "" 
         <a href="/sell" onClick={closeMenu}>Sell on KAISALORA</a>
       </nav>
       <div className="home-header-actions">
+        <CurrencySelector />
         <a className="login-button" href={user ? "/dashboard" : "/login"}>
           {user ? "My account" : "Sign in"}
         </a>
