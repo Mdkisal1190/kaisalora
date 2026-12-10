@@ -67,14 +67,14 @@ export default async function MessagesPage() {
         <div className="messages-heading">
           <div className="eyebrow">KAISALORA MESSAGES</div>
           <h1>Inbox<span>.</span></h1>
-          <p>Your private conversations with creators and customers.</p>
+          <p>Your private conversations with buyers and sellers.</p>
         </div>
         {rows.length ? (
           <div className="conversation-list">
             {rows.map((conversation) => {
               const isCreatorSide = conversation.creator_id === user.id;
               const creator = creatorById.get(conversation.creator_id);
-              const name = isCreatorSide ? "Customer" : (creator?.store_name || "Creator");
+              const name = isCreatorSide ? "Buyer" : (creator?.store_name || "Seller");
               const avatar = isCreatorSide ? null : creator?.avatar_url;
               const lastMessage = latestByConversation.get(conversation.id);
               const timestamp = lastMessage?.created_at || conversation.last_message_at || conversation.created_at;
@@ -90,8 +90,8 @@ export default async function MessagesPage() {
         ) : (
           <div className="empty-state">
             <h2>Your inbox is empty</h2>
-            <p>When you contact a creator or a customer contacts your creator store, the conversation will appear here.</p>
-            <Link className="primary-button" href={isCreator ? "/sell" : "/explore"}>{isCreator ? "Open creator workspace" : "Explore products"}</Link>
+            <p>When you contact a seller or a buyer contacts your seller store, the conversation will appear here.</p>
+            <Link className="primary-button" href={isCreator ? "/sell" : "/explore"}>{isCreator ? "Open seller workspace" : "Explore products"}</Link>
           </div>
         )}
       </section>
