@@ -38,5 +38,5 @@ export default function StartConversationButton({ creatorId, currentUserId }) {
     finally { setBusy(false); }
   }
 
-  return <div className="message-start-wrap"><button type="button" className="primary-button message-start-button" onClick={start} disabled={busy}>{busy ? "Opening chat…" : "Message creator"}</button>{error && <small className="form-message">{error}</small>}</div>;
+  return <div className="message-start-wrap"><button type="button" className="primary-button message-start-button" onClick={start} disabled={busy}>{busy ? "Opening chat…" : "Message seller"}</button>{error && <small className="form-message">{error}</small>}</div>;
 }
