@@ -28,18 +28,14 @@ export default async function ConversationPage({ params }) {
   const isCreator = conversation.creator_id === user.id;
   if (!isCreator && conversation.customer_id !== user.id) notFound();
 
-  let otherName = "Buyer";
-  let otherAvatar = null;
-  if (!isCreator) {
-    const { data: creator } = await supabase
-      .from("creators")
-      .select("store_name,avatar_url")
-      .eq("id", conversation.creator_id)
-      .eq("application_status", "approved")
-      .maybeSingle();
-    otherName = creator?.store_name || "Seller";
-    otherAvatar = creator?.avatar_url || null;
+  const { data: counterpartProfiles, error: counterpartError } = await supabase
+    .rpc("get_my_conversation_counterpart_profiles");
+  const counterpart = (counterpartProfiles || []).find((profile) => profile.conversation_id === conversation.id);
+  if (counterpartError) {
+    return <main className="page-shell messages-page"><header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/messages">Inbox</Link><Link href="/dashboard">My account</Link></nav></header><section className="empty-state"><h1>Conversation profile could not load</h1><p>Please return to your inbox and try again.</p><Link className="primary-button" href="/messages">Back to inbox</Link></section></main>;
   }
+  const otherName = counterpart?.display_name || (isCreator ? "Buyer" : "Seller");
+  const otherAvatar = counterpart?.avatar_url || null;
 
   const { data: initialMessages, error: messagesError } = await supabase
     .from("messages")
