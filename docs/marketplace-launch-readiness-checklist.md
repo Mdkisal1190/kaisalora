@@ -19,6 +19,7 @@ Latest fully verified implementation commit: `f363b9bfd98ba90334cdc128a1ef7f0b95
 
 ## 2. Marketplace roles and catalogue
 
+- [ ] Verify the approved-creator directory displays only approved creators and links to the correct public stores; current draft code now queries approved creators only.
 - [ ] Verify the new public creator storefront route against approved, pending and unrelated creator records; current draft code replaces the old redirect placeholder.
 - [ ] Verify the new creator-contact entry points on product details and public profiles with signed-out and buyer accounts; current draft code mounts the start-conversation component on both.
 - [ ] Confirm the generic conversation clearly communicates that product context is not attached yet.
