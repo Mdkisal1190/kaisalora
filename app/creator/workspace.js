@@ -221,7 +221,7 @@ export default function CreatorWorkspace({ categories, initialProducts, initialE
       </form>
 
       <section className="creator-products creator-products-premium">
-        <div className="creator-products-heading"><div><div className="eyebrow">YOUR CATALOGUE</div><h2>Your products</h2><p>Manage covers and check each product's review status.</p></div><span className="creator-count">{products.length} items</span></div>
+        <div className="creator-products-heading"><div><div className="eyebrow">YOUR CATALOGUE</div><h2>Your products</h2><p>Manage covers and check each product&apos;s review status.</p></div><span className="creator-count">{products.length} items</span></div>
         {!products.length ? <div className="empty-state creator-empty"><h3>Your store starts here</h3><p>Your submitted products will appear in this space.</p></div> : <div className="creator-product-list">{products.map(product=><article className="creator-product-row creator-product-card" key={product.id}>
           <div className="creator-product-info">{product.thumbnail_url ? <img className="creator-product-thumb" src={product.thumbnail_url} alt="" /> : <div className="creator-product-thumb creator-product-thumb-empty">K.</div>}
             <div className="creator-product-details"><strong>{product.title}</strong><span>{product.currency || "USD"} {product.price} · {new Date(product.created_at).toLocaleDateString()}</span>
