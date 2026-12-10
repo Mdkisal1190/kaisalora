@@ -16,7 +16,7 @@ export default function CreatorsPage() {
       <section className="page-intro">
         <div className="eyebrow">CREATORS AROUND THE WORLD</div>
         <h1>A global marketplace starts with creators everywhere.</h1>
-        <p>KAISALORA's long-term goal is to let digital creators from every country share original products with buyers worldwide. English is our primary website language.</p>
+        <p>KAISALORA&apos;s long-term goal is to let digital creators from every country share original products with buyers worldwide. English is our primary website language.</p>
         <div className="help-notice">
           <strong>Creator registration is being prepared</strong>
           <p>Applications, public listings, earnings and payouts are not open yet. We must first complete creator approval, country eligibility, payment settlement, legal and buyer-protection requirements.</p>
