@@ -5,7 +5,7 @@ Scope: read-only inspection of hosted Supabase protections plus draft-branch app
 
 ## Result
 
-Messaging routes have been connected in draft PR #26, but messaging is **not launch-ready**. The Cloudflare build and production dependency audit passed on the prior PR head. A targeted ESLint CI step has since been added and its run is pending. No authenticated buyer/creator end-to-end test is claimed.
+Messaging routes have been connected in draft PR #26, but messaging is **not launch-ready**. The latest CI run for commit `f363b9bfd98ba90334cdc128a1ef7f0b95a01cff` completed successfully: targeted messaging ESLint, Cloudflare Workers build, and production dependency audit all passed. No authenticated buyer/creator end-to-end test is claimed.
 
 ## Verified database protections
 
@@ -28,7 +28,7 @@ Messaging routes have been connected in draft PR #26, but messaging is **not lau
 - `app/messages/chat.js` now surfaces read-receipt update errors.
 - `app/messages/start-conversation-button.js` can create/open a customer-to-creator conversation, but it does not yet attach product context.
 - These changes are on draft PR #26 only. They have not been merged or deployed.
-- The first CI run passed Cloudflare build and production dependency audit. A second CI run with targeted ESLint is pending.
+- Latest CI run #48481950007 passed all configured steps: dependency installation, targeted messaging ESLint, Cloudflare Workers build, and production dependency audit. Deployment job was skipped as expected for a pull-request event.
 - No two-account live test has been run.
 
 ## Known product and launch blockers
