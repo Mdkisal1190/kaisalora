@@ -30,7 +30,9 @@ Messaging is **not launch-ready** because both user-facing routes remain placeho
 
 ## Migration-history reconciliation
 
-The hosted Supabase migration history currently reports 27 applied migrations. The repository's tracked `supabase/migrations` tree currently contains 15 SQL files, and the tracked filenames do not include several messaging and later security migrations shown in the hosted history. This is migration-source drift that must be reconciled before another database migration is authored or applied. Do not blindly replay migrations or edit production to make the histories appear aligned. First export/locate the exact applied SQL, compare schema/function/policy state, then commit the canonical migration files in order.
+A fresh read-only comparison on 2026-12-10 returned **29 applied migration records** from hosted Supabase and **16 tracked SQL migration files** in the repository's `main` branch. The earlier 27/15 counts in this audit were stale and are superseded by these latest counts. The version/name sets are not yet reconciled; matching names with different version timestamps and migrations present on only one side must be compared individually before drawing a complete missing-file list.
+
+This is migration-source drift that must be reconciled before another database migration is authored or applied. Do not blindly replay migrations or edit production to make the histories appear aligned. First export/locate the exact applied SQL, compare schema/function/policy state, then commit the canonical migration files in order. The raw hosted history and repository directory listing were read only; no migration was applied.
 
 ## Launch acceptance tests
 
