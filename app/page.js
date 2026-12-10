@@ -1,4 +1,5 @@
 import HomeHeader from "./home-header";
+import Link from "next/link";
 import { Money } from "@/components/currency-provider";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -67,7 +68,7 @@ export default async function Home() {
           <p>{siteSettings.hero_description}</p>
           <p className="global-market-note">For buyers and creators around the world. English is our primary language.</p>
           <div className="hero-actions">
-            <a className="primary-button" href="/explore">Explore marketplace <span>↗</span></a>
+            <Link className="primary-button" href="/explore">Explore marketplace <span>↗</span></Link>
           </div>
           <div className="hero-proof"><span>CREATE</span><i /> <span>DISCOVER</span><i /> <span>SELL</span></div>
         </div>
@@ -138,13 +139,13 @@ export default async function Home() {
         <div className="eyebrow">YOUR IDEAS HAVE VALUE</div>
         <h2>Make something<br /><span>worth sharing.</span></h2>
         <p>Build an original digital product and, as our marketplace grows, reach people and creators around the world.</p>
-        <a className="primary-button" href="/sell">Become a creator <span>↗</span></a>
+        <Link className="primary-button" href="/sell">Become a creator <span>↗</span></Link>
       </section>
 
       <footer className="home-footer">
-        <a className="logo" href="/">KAISALORA<span>.</span></a>
+        <Link className="logo" href="/">KAISALORA<span>.</span></Link>
         <p>{siteSettings.tagline}</p>
-        <div><a href="/explore">Explore</a><a href="/creators">Creators</a><a href="/help">Help Center</a><a href="/contact">Contact Support</a><a href="/trust">Trust &amp; Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+        <div><Link href="/explore">Explore</Link><Link href="/creators">Creators</Link><Link href="/help">Help Center</Link><Link href="/contact">Contact Support</Link><Link href="/trust">Trust &amp; Safety</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
         <small>© 2026 KAISALORA. All rights reserved.</small>
       </footer>
     </main>
