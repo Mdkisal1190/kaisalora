@@ -32,12 +32,21 @@ export default async function ConversationPage({ params, searchParams }) {
 
   const { data: counterpartProfiles, error: counterpartError } = await supabase
     .rpc("get_my_conversation_counterpart_profiles");
-  const counterpart = (counterpartProfiles || []).find((profile) => profile.conversation_id === conversation.id);
-  if (counterpartError) {
-    return <main className="page-shell messages-page"><header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/messages">Inbox</Link><Link href="/dashboard">My account</Link></nav></header><section className="empty-state"><h1>Conversation profile could not load</h1><p>Please return to your inbox and try again.</p><Link className="primary-button" href="/messages">Back to inbox</Link></section></main>;
+  const counterpart = counterpartError
+    ? null
+    : (counterpartProfiles || []).find((profile) => profile.conversation_id === conversation.id);
+  let otherName = counterpart?.display_name || (isCreator ? "Buyer" : "Seller");
+  let otherAvatar = counterpart?.avatar_url || null;
+  // Keep existing conversations usable if the optional identity RPC migration has not been deployed yet.
+  if (counterpartError && !isCreator) {
+    const { data: creator } = await supabase.from("creators")
+      .select("store_name,avatar_url")
+      .eq("id", conversation.creator_id)
+      .eq("application_status", "approved")
+      .maybeSingle();
+    otherName = creator?.store_name || "Seller";
+    otherAvatar = creator?.avatar_url || null;
   }
-  const otherName = counterpart?.display_name || (isCreator ? "Buyer" : "Seller");
-  const otherAvatar = counterpart?.avatar_url || null;
 
   const { data: productContextRow } = requestedProductId && !isCreator
     ? await supabase.from("products").select("id,title,thumbnail_url,price,currency").eq("id", requestedProductId).eq("seller_id", conversation.creator_id).eq("status", "published").maybeSingle()
