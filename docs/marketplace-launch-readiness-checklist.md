@@ -19,8 +19,9 @@ Latest fully verified implementation commit: `f363b9bfd98ba90334cdc128a1ef7f0b95
 
 ## 2. Marketplace roles and catalogue
 
-- [ ] Implement the public creator profile route; the current `app/creators/[id]/page.js` is a redirect placeholder.
-- [ ] Add a reachable buyer-to-creator contact entry point; the inspected product detail page does not currently render the start-conversation component.
+- [ ] Verify the new public creator storefront route against approved, pending and unrelated creator records; current draft code replaces the old redirect placeholder.
+- [ ] Verify the new creator-contact entry points on product details and public profiles with signed-out and buyer accounts; current draft code mounts the start-conversation component on both.
+- [ ] Confirm the generic conversation clearly communicates that product context is not attached yet.
 - [ ] Design product-context messaging only after migration-history reconciliation and a reviewed nullable `conversations.product_id` migration.
 - [ ] Verify KAISALORA-owned products and approved creator products appear in the same catalogue without confusing ownership.
 - [ ] Verify each public creator profile shows only approved, intentionally public fields.
@@ -59,7 +60,7 @@ Use two separate controlled test accounts: one buyer and one approved creator. N
 - Inbox and conversation routes are implemented only in draft PR #26.
 - Conversation/message reads use the public anon-key client and rely on existing row-level security. Do not replace this with service-role reads.
 - Creator-side inbox labels the buyer as “Customer” because the current profile policy does not permit exposing customer profile details to creators. Preserve that privacy boundary unless a reviewed, minimal public-display policy is intentionally designed.
-- Product-linked messaging is not implemented because the hosted `conversations` table has no `product_id`. The product detail page also does not currently render a creator-contact action, and the inspected `/creators/[id]` route redirects to the homepage. See `docs/marketplace-ui-route-audit-2026-12-10.md`.
+- Product-linked messaging is not implemented because the hosted `conversations` table has no `product_id`. The product detail page and public creator profile now mount a creator-contact action in draft code, but these changes require current-head CI and live RLS tests. The thread is generic and does not include product context. See `docs/marketplace-ui-route-audit-2026-12-10.md`.
 - Do not add a product foreign key or apply DDL until migration history has been reconciled.
 - The chat UI uses private storage and one-hour signed URLs; verify the actual expiry and object policies with separate accounts.
 - Add abuse throttling, retention rules and moderator audit controls before opening messaging to the public.
