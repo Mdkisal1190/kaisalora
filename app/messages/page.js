@@ -46,7 +46,7 @@ export default async function MessagesPage() {
     ids.length
       ? supabase.from("messages").select("conversation_id,body,created_at,sender_id").in("conversation_id", ids).order("created_at", { ascending: false }).limit(300)
       : Promise.resolve({ data: [] }),
-    !isCreator && creatorIds.length
+    creatorIds.length
       ? supabase.from("creators").select("id,store_name,avatar_url").in("id", creatorIds)
       : Promise.resolve({ data: [] })
   ]);
