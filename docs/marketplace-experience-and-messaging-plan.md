@@ -37,7 +37,7 @@ KAISALORA is a worldwide digital-products multi-vendor marketplace with a Fiverr
 - The creator-side inbox labels the other party as “Customer” because the current profile SELECT policy does not expose customer profile names to creators. Do not bypass that privacy boundary.
 - Read-receipt update errors are surfaced in the chat UI instead of being silently ignored.
 - Product context is not implemented: conversations currently has no product_id.
-- The code is only in draft PR #26. It is not merged or deployed. The first Cloudflare build and production dependency audit passed; a targeted ESLint CI step has been added and is running separately.
+- The code is only in draft PR #26. It is not merged or deployed. CI run #48482810059 passed targeted messaging ESLint, Cloudflare Workers build, and production dependency audit on the then-current implementation/documentation head. A later launch-checklist documentation commit requires its own current-head CI confirmation.
 - No authenticated two-account end-to-end test has been performed. Messaging must not be described as launch-ready.
 - Public creator onboarding/selling remains gated.
 
