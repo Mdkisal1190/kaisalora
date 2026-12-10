@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
 import StartConversationButton from "../../messages/start-conversation-button";
+import { CurrencySelector, Money } from "@/components/currency-provider";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -34,13 +35,12 @@ export default async function ProductPage({ params }) {
   ]);
   const coverUrl = product.thumbnail_url || null;
   const isFree = Number(product.price) === 0;
-  const currency = product.currency || "BDT";
-  const formattedPrice = isFree ? "Free" : `${currency} ${Number(product.price).toLocaleString("en-BD", { maximumFractionDigits: 2 })}`;
 
   return <main className="page-shell product-page">
     <header className="site-header product-header">
       <Link className="logo" href="/">KAISALORA<span>.</span></Link>
       <nav><Link href="/explore">Explore</Link><Link href="/messages">Messages</Link><Link href="/sell">Sell on KAISALORA</Link><Link href="/trust">Trust &amp; Safety</Link></nav>
+      <CurrencySelector />
       {user ? <Link className="login-button" href="/dashboard">My account</Link> : <Link className="login-button" href={`/login?next=${encodeURIComponent("/product/" + id)}`}>Sign in</Link>}
     </header>
     <div className="product-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/explore">Explore</Link><span>/</span><span>{product.title}</span></div>
@@ -54,7 +54,7 @@ export default async function ProductPage({ params }) {
       <div className="product-detail-copy product-detail-premium-copy">
         <div className="eyebrow">THE KAISALORA MARKETPLACE</div>
         <h1>{product.title}</h1>
-        <div className="product-detail-price">{formattedPrice}</div>
+        <div className="product-detail-price"><Money amount={product.price} currency={product.currency || "BDT"} /></div>
         <p className="product-long-description">{product.description || "A useful digital resource from the KAISALORA marketplace."}</p>
         <div className="product-benefits">
           <div><span>✓</span><p><strong>Digital product</strong><small>No physical item will be shipped.</small></p></div>
