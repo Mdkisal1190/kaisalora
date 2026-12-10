@@ -18,7 +18,7 @@ KAISALORA is a worldwide digital-products multi-vendor marketplace with a Fiverr
 
 ## Marketplace experience
 
-1. Public creator stores: store name, avatar, bio, country display where safe, portfolio and published products.
+1. Public creator stores: store name, avatar, bio, country display where safe, portfolio and published products. Profile-photo support must work for every account type (buyer and seller), regardless of gender: users may upload, preview, replace or remove their own photo; a neutral initials placeholder is used when no photo is set. Do not infer or require gender, and do not expose private account details. Validate image type/size, use private upload authorization and safe public image delivery.
 2. Product-linked contact: buyer can message a creator from a product page with validated product context. Not implemented yet because conversations has no product_id.
 3. Private inbox: participant-scoped conversation list, last-message preview and timestamps. Implemented on draft branch; unread count is still pending.
 4. Conversation view: text messages, read state, realtime refresh and chronological history. Existing UI is now connected to a participant-checked route on the draft branch.
