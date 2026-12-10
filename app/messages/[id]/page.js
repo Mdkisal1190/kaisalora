@@ -68,6 +68,7 @@ export default async function ConversationPage({ params, searchParams }) {
       currentUserId={user.id}
       otherName={otherName}
       otherAvatar={otherAvatar}
+      productContext={productContext}
       initialMessages={initialMessages || []}
       isCreator={isCreator}
     />
