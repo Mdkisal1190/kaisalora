@@ -1,6 +1,5 @@
 import HomeHeader from "./home-header";
 import { Money } from "@/components/currency-provider";
-import { Money } from "@/components/currency-provider";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
