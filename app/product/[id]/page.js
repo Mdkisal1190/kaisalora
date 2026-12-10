@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import FreeClaimButton from "./free-claim-button";
+import StartConversationButton from "@/app/messages/start-conversation-button";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -27,7 +28,10 @@ export default async function ProductPage({ params }) {
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !product) notFound();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: { user } }, { data: creator }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("creators").select("id,store_name").eq("id", product.seller_id).eq("application_status", "approved").maybeSingle()
+  ]);
   const coverUrl = product.thumbnail_url || null;
   const isFree = Number(product.price) === 0;
   const currency = product.currency || "BDT";
@@ -60,6 +64,7 @@ export default async function ProductPage({ params }) {
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Free claim is being prepared</strong><small>Free products will be claimable after the secure order system is aligned with the live database.</small></div><FreeClaimButton /></div>
           : <div className="product-checkout-panel"><div><strong>Paid checkout is being prepared</strong><small>Payments are temporarily unavailable while order and payment security are aligned. No payment will be collected yet.</small></div><button className="primary-button" disabled>Coming soon</button></div>}
+        {creator ? <div className="product-creator-contact"><span>Questions about this creator’s products?</span><strong>{creator.store_name || "KAISALORA Creator"}</strong><StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} /></div> : null}
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
     </section>
