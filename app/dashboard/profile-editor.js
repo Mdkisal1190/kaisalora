@@ -41,6 +41,7 @@ export default function BuyerProfileEditor({ userId, initialName = "", initialAv
       setAvatarUrl(url);
       setMessage("Profile photo updated.");
     } catch (error) {
+      if (uploadedPath) await createClient().storage.from("product-media").remove([uploadedPath]);
       setMessage(error instanceof Error ? error.message : "Profile photo could not be uploaded.");
     } finally {
       setPhotoBusy(false);
@@ -101,7 +102,7 @@ export default function BuyerProfileEditor({ userId, initialName = "", initialAv
           {avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <span>{(displayName || "K").trim().slice(0, 1).toUpperCase()}</span>}
           <div>
             <strong>Profile picture</strong>
-            <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+            <small>JPG, PNG or WEBP · Maximum 5 MB. Profile photos are publicly accessible; do not upload private images.</small>
             <label className="creator-avatar-picker">{photoBusy ? "Please wait…" : "Upload photo"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy} onChange={uploadPhoto} /></label>
             {avatarUrl ? <button className="secondary-button" type="button" disabled={photoBusy} onClick={removePhoto}>Remove photo</button> : null}
           </div>
