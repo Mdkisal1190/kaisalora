@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import ExploreBrowser from "./explore-browser";
+import { CurrencySelector } from "@/components/currency-provider";
 
 export const metadata = {
   title: "Explore digital products | KAISALORA",
@@ -34,6 +35,7 @@ export default async function ExplorePage() {
       <header className="site-header explore-header">
         <Link className="logo" href="/">KAISALORA<span>.</span></Link>
         <nav><Link href="/">Home</Link><Link href="/creators">Creators</Link><Link href="/sell">Sell on KAISALORA</Link></nav>
+        <CurrencySelector />
         <Link className="login-button" href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "My account" : "Sign in"}</Link>
       </header>
 
