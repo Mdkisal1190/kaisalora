@@ -1,4 +1,5 @@
 import "./globals.css";
+import { CurrencyProvider } from "@/components/currency-provider";
 
 export const metadata = {
   title: "KAISALORA — Create. Discover. Sell.",
@@ -25,7 +26,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><CurrencyProvider>{children}</CurrencyProvider></body>
     </html>
   );
 }
