@@ -5,10 +5,6 @@ import Link from "next/link";
 import { Money, useCurrency } from "@/components/currency-provider";
 import { convertAmount } from "@/lib/currency.mjs";
 
-const money = (product) => Number(product.price) === 0
-  ? "Free"
-  : `${product.currency || "USD"} ${product.price}`;
-
 export default function ExploreBrowser({ products }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
