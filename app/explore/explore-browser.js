@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Money } from "@/components/currency-provider";
+import { Money, useCurrency } from "@/components/currency-provider";
+import { convertAmount } from "@/lib/currency.mjs";
 
 export default function ExploreBrowser({ products }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
+  const { currency, rates } = useCurrency();
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -14,10 +16,18 @@ export default function ExploreBrowser({ products }) {
       !term || [product.title, product.description]
         .some((value) => String(value || "").toLowerCase().includes(term))
     );
-    if (sort === "price-low") filtered.sort((a, b) => Number(a.price) - Number(b.price));
-    if (sort === "price-high") filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    if (sort === "price-low" || sort === "price-high") {
+      filtered.sort((a, b) => {
+        const aPrice = convertAmount(a.price, a.currency || "USD", currency, rates);
+        const bPrice = convertAmount(b.price, b.currency || "USD", currency, rates);
+        if (aPrice === null && bPrice === null) return 0;
+        if (aPrice === null) return 1;
+        if (bPrice === null) return -1;
+        return sort === "price-low" ? aPrice - bPrice : bPrice - aPrice;
+      });
+    }
     return filtered;
-  }, [products, query, sort]);
+  }, [products, query, sort, currency, rates]);
 
   return (
     <>
