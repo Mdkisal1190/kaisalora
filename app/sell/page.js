@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Sell worldwide | KAISALORA",
-  description: "KAISALORA's goal is to welcome digital creators from around the world. Seller onboarding is being prepared.",
+  description: "KAISALORA&apos;s goal is to welcome digital creators from around the world. Seller onboarding is being prepared.",
 };
 
 export default function SellPage() {
