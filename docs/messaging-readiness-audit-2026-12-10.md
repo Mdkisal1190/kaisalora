@@ -63,3 +63,8 @@ This is an updated code/schema readiness audit, not a formal penetration test or
 - The migration is **not applied**. Because the hosted migration ledger is materially out of sync and the exact SQL sources for 16 applied migrations remain unrecovered, it must not be deployed until the migration history is reconciled and this function is reviewed/tested on a disposable database.
 - Buyer and seller profile-photo editors now disclose that the existing `product-media` bucket is public. Users should upload only photos they are comfortable sharing publicly. Buyer avatar URLs are not otherwise exposed through direct `profiles` table SELECT policies.
 - No product-specific context is attached to conversations yet. The current schema has one conversation per buyer/seller pair; product context needs a deliberate data-model decision rather than a superficial query parameter.
+
+
+### Counterpart RPC rollback-only validation
+
+The draft function was syntax/behavior checked inside a single explicit transaction that was rolled back. A temporary conversation was created from an existing buyer profile and approved creator, then the function was evaluated under simulated buyer, seller, and unrelated-user JWT subjects. Results: buyer received exactly one seller counterpart row with seller identity; seller received exactly one buyer counterpart row with buyer identity; unrelated user received zero rows. The temporary conversation, function definition, grants, and temp objects were all rolled back. This is a database-level simulation, not a deployed migration or authenticated browser E2E test.
