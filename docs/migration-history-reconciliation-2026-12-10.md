@@ -119,3 +119,22 @@ The following names exist in both places but use different version timestamps:
 ## Current conclusion
 
 The hosted database and GitHub main migration history are materially out of sync. This is a repository reproducibility and auditability issue. It does **not**, by itself, prove that live tables or messaging are broken. Keep production DDL changes paused until the source history is recovered and reconciled.
+
+
+## Additional recovery search completed
+
+Inspected repository branch trees for the known schema/security work branches and the archived manual-SQL branches:
+
+- `buyer-schema-compatibility`
+- `security/definer-hardening-review`
+- `manual-sql-after-part1`
+- `manual-sql-parts`
+- `manual-sql-parts-small`
+- `manual-sql-safe-parts`
+- `agent-and-auth-wiring-for-kaisalora-7ce7`
+
+The known security/schema branches contain the same 16-file migration directory as `main`; they do not contain the 16 hosted-only migration source files. The manual-SQL branches contain split base-install SQL parts, not source files identifiable as the hosted-only applied migrations. A public commit-history lookup by the exact missing migration file paths returned no commits. This search is limited to the branches and repository history inspected; it does not prove that no copy exists in any external backup, local checkout, Supabase CLI cache, or prior deployment artifact.
+
+One related creator-profile UI commit was found in Git history, but it does not contain the missing database migration SQL and is not a substitute for it.
+
+**Recovery status:** no exact source recovered yet. Do not synthesize or replay these migrations from the live schema. Continue searching external backups/deployment artifacts or obtain the original SQL from the person/process that applied them.
