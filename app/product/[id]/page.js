@@ -64,7 +64,7 @@ export default async function ProductPage({ params }) {
         {isFree
           ? <div className="product-checkout-panel"><div><strong>Free claim is being prepared</strong><small>Free products will be claimable after the secure order system is aligned with the live database.</small></div><FreeClaimButton /></div>
           : <div className="product-checkout-panel"><div><strong>Paid checkout is being prepared</strong><small>Payments are temporarily unavailable while order and payment security are aligned. No payment will be collected yet.</small></div><button className="primary-button" disabled>Coming soon</button></div>}
-        {creator ? <div className="product-creator-contact"><span>Questions about this seller’s products?</span><strong>{creator.store_name || "KAISALORA Creator"}</strong><Link className="product-seller-profile-link" href={"/creators/" + creator.id}>View seller profile and all products ↗</Link><small>Opens a general creator chat; this product is not automatically attached to the conversation yet.</small><StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} /></div> : null}
+        {creator ? <div className="product-creator-contact"><span>Questions about this seller’s products?</span><strong>{creator.store_name || "KAISALORA Creator"}</strong><Link className="product-seller-profile-link" href={"/creators/" + creator.id}>View seller profile and all products ↗</Link><small>Your first message will include a link to this product for context.</small><StartConversationButton creatorId={creator.id} currentUserId={user?.id || null} productId={product.id} /></div> : null}
         <Link className="product-back-link" href="/explore">← Back to all products</Link>
       </div>
     </section>
