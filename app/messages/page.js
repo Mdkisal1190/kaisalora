@@ -27,15 +27,12 @@ export default async function MessagesPage() {
     .maybeSingle();
   const isCreator = Boolean(creatorRecord);
 
-  const conversationQuery = supabase
+  const { data: conversations, error: conversationsError } = await supabase
     .from("conversations")
     .select("id,customer_id,creator_id,created_at,last_message_at")
+    .or(`customer_id.eq.${user.id},creator_id.eq.${user.id}`)
     .order("last_message_at", { ascending: false, nullsFirst: false })
     .limit(100);
-
-  const { data: conversations, error: conversationsError } = isCreator
-    ? await conversationQuery.eq("creator_id", user.id)
-    : await conversationQuery.eq("customer_id", user.id);
 
   if (conversationsError) {
     return <main className="page-shell messages-page"><header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/explore">Explore</Link><Link href="/dashboard">My account</Link></nav></header><section className="messages-inbox"><div className="messages-heading"><div className="eyebrow">KAISALORA MESSAGES</div><h1>Inbox<span>.</span></h1></div><div className="empty-state"><h2>Inbox could not load</h2><p>Please refresh the page. Your conversations have not been changed.</p></div></section></main>;
@@ -43,7 +40,7 @@ export default async function MessagesPage() {
 
   const rows = conversations || [];
   const ids = rows.map((row) => row.id);
-  const creatorIds = [...new Set(rows.map((row) => row.creator_id))];
+  const creatorIds = [...new Set(rows.filter((row) => row.creator_id !== user.id).map((row) => row.creator_id))];
 
   const [{ data: latestMessages }, { data: creatorProfiles }] = await Promise.all([
     ids.length
@@ -75,9 +72,10 @@ export default async function MessagesPage() {
         {rows.length ? (
           <div className="conversation-list">
             {rows.map((conversation) => {
+              const isCreatorSide = conversation.creator_id === user.id;
               const creator = creatorById.get(conversation.creator_id);
-              const name = isCreator ? "Customer" : (creator?.store_name || "Creator");
-              const avatar = isCreator ? null : creator?.avatar_url;
+              const name = isCreatorSide ? "Customer" : (creator?.store_name || "Creator");
+              const avatar = isCreatorSide ? null : creator?.avatar_url;
               const lastMessage = latestByConversation.get(conversation.id);
               const timestamp = lastMessage?.created_at || conversation.last_message_at || conversation.created_at;
               return (
