@@ -138,3 +138,10 @@ The known security/schema branches contain the same 16-file migration directory 
 One related creator-profile UI commit was found in Git history, but it does not contain the missing database migration SQL and is not a substitute for it.
 
 **Recovery status:** no exact source recovered yet. Do not synthesize or replay these migrations from the live schema. Continue searching external backups/deployment artifacts or obtain the original SQL from the person/process that applied them.
+
+
+## 2026-12-12 additional branch recovery scan
+
+A further read-only check inspected the migration directories on `fix/live-supabase-schema-alignment`, `schema-audit-buyer-creator-admin`, `test/security-definer-local-supabase`, and `security/definer-hardening-review`. Each contains the same 16 tracked migration files as `main`; none supplied the missing hosted-only migration SQL. The archived manual-SQL branches likewise contain only split base-install SQL parts. This adds confidence that the exact SQL is not present on the inspected Git branches, but does not rule out external backups, deployment artifacts, local copies, or Supabase CLI history.
+
+**Current safe action:** keep production DDL paused. Do not fabricate the missing SQL, mark migrations as applied, or replay timestamp-shifted files based only on names. The draft messaging changes remain isolated on the feature branch.
