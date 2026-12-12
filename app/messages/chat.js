@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { isIncomingMessageInsert } from "./message-utils.mjs";
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -51,7 +52,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     markIncomingMessagesRead(client);
     const channel = client.channel("conversation-" + conversationId)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, (payload) => {
-        if (payload.eventType === "INSERT" && payload.new?.sender_id !== currentUserId) {
+        if (isIncomingMessageInsert(payload, currentUserId)) {
           markIncomingMessagesRead(client);
         } else {
           refreshMessages(client);
