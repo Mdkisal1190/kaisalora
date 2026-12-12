@@ -68,3 +68,18 @@ This is an updated code/schema readiness audit, not a formal penetration test or
 ### Counterpart RPC rollback-only validation
 
 The draft function was syntax/behavior checked inside a single explicit transaction that was rolled back. A temporary conversation was created from an existing buyer profile and approved creator, then the function was evaluated under simulated buyer, seller, and unrelated-user JWT subjects. Results: buyer received exactly one seller counterpart row with seller identity; seller received exactly one buyer counterpart row with buyer identity; unrelated user received zero rows. The temporary conversation, function definition, grants, and temp objects were all rolled back. This is a database-level simulation, not a deployed migration or authenticated browser E2E test.
+
+
+## 2026-12-12 follow-up — latest messaging code verification
+
+- Current draft PR head: `d413acd85379bca194391c518d1e6b397b47246c`.
+- GitHub Actions run **#414** for this exact head completed successfully. The build job passed dependency installation, currency unit tests, messaging route/component ESLint, currency ESLint, buyer/seller profile-editor ESLint, the Cloudflare Workers build, and the production dependency audit.
+- The Cloudflare Worker deploy job was **skipped by the workflow condition** because this was a feature-branch push, not a push to `main`. This CI pass is not evidence that the feature is deployed to production.
+- Added a small tested helper for recognizing incoming realtime message INSERT events; three focused Node tests pass (incoming other-user INSERT, own INSERT, and UPDATE/malformed events).
+- Fixed the open-chat read-receipt path so incoming realtime INSERT events trigger the recipient read update.
+- Added explicit block/unblock UI state and an unblock action. Its complete incoming-block visibility depends on the draft RLS policy described below.
+- Added draft-only supporting indexes for message sender, block target, and reported message lookups.
+- Added draft-only RLS policy allowing a conversation participant to see only block rows involving their own participant pair. This policy has **not** been applied to production.
+- The counterpart-profile RPC, supporting indexes, and block-state policy remain draft SQL only. The hosted migration ledger still has 29 applied records versus 16 tracked SQL files on `main`; exact SQL source recovery for hosted-only migration records is still unresolved.
+- PR #26 remains open, draft, and not mergeable against its current base. No rebase, force-push, merge, production SQL, or production deployment was performed.
+- No authenticated two-account browser acceptance test has been performed. Therefore messaging remains **not launch-ready**; keep Buyer/Seller acceptance testing for after migration and deployment gates are cleared.
