@@ -159,7 +159,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     const blockedId = conversation.customer_id === user.id ? conversation.creator_id : conversation.customer_id;
     const { error } = await client.from("message_blocks").insert({ blocker_id: user.id, blocked_id: blockedId });
     if (error && error.code !== "23505") setNotice(error.message);
-    else { setBlocked(true); setNotice("User blocked."); }
+    else { setBlocked(true); setBlockedByMe(true); setNotice("User blocked."); }
   }
 
   async function unblockUser() {
