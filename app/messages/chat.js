@@ -15,6 +15,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [blocked, setBlocked] = useState(false);
+  const [blockedByMe, setBlockedByMe] = useState(false);
   const [reportingId, setReportingId] = useState("");
   const bottom = useRef(null);
   const fileInput = useRef(null);
@@ -66,6 +67,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
         client.from("message_blocks").select("id").eq("blocker_id", currentUserId).eq("blocked_id", otherId).limit(1),
         client.from("message_blocks").select("id").eq("blocker_id", otherId).eq("blocked_id", currentUserId).limit(1)
       ]);
+      setBlockedByMe(Boolean(outgoing.data?.length));
       setBlocked(Boolean(outgoing.data?.length || incoming.data?.length));
     }
     checkConversationBlock();
@@ -160,6 +162,24 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     else { setBlocked(true); setNotice("User blocked."); }
   }
 
+  async function unblockUser() {
+    const client = supabaseRef.current || createClient();
+    const { data: { user } } = await client.auth.getUser();
+    if (!user || user.id !== currentUserId) { setNotice("Please sign in again."); return; }
+    const { data: conversation, error: conversationError } = await client.from("conversations")
+      .select("customer_id,creator_id").eq("id", conversationId).maybeSingle();
+    if (conversationError || !conversation) { setNotice("Conversation not found. Refresh and try again."); return; }
+    const blockedId = conversation.customer_id === user.id ? conversation.creator_id : conversation.customer_id;
+    const { error } = await client.from("message_blocks").delete()
+      .eq("blocker_id", user.id).eq("blocked_id", blockedId);
+    if (error) { setNotice(error.message || "User could not be unblocked."); return; }
+    const { data: incoming } = await client.from("message_blocks").select("id")
+      .eq("blocker_id", blockedId).eq("blocked_id", user.id).limit(1);
+    setBlockedByMe(false);
+    setBlocked(Boolean(incoming?.length));
+    setNotice(incoming?.length ? "Your block was removed, but this user has blocked you." : "User unblocked.");
+  }
+
   async function reportMessage(messageId) {
     if (reportingId) return;
     const reason = window.prompt("Enter a reason for this report (3–1,000 characters):");
@@ -187,7 +207,7 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
   return <main className="page-shell messages-page">
     <header className="site-header"><Link className="logo" href="/">KAISALORA<span>.</span></Link><nav><Link href="/messages">Inbox</Link><Link href="/dashboard">My account</Link></nav></header>
     <section className="chat-shell">
-      <div className="chat-topbar"><Link href="/messages" className="chat-back">← Inbox</Link><div className="chat-person">{otherAvatar ? <img src={otherAvatar} alt="" /> : <span>{(otherName || "K").slice(0,1).toUpperCase()}</span>}<div><strong>{otherName || (isCreator ? "Buyer" : "Seller")}</strong><small>KAISALORA messages</small></div></div><button type="button" className="chat-more" onClick={blockUser} disabled={blocked}>{blocked ? "Blocked" : "Block"}</button></div>
+      <div className="chat-topbar"><Link href="/messages" className="chat-back">← Inbox</Link><div className="chat-person">{otherAvatar ? <img src={otherAvatar} alt="" /> : <span>{(otherName || "K").slice(0,1).toUpperCase()}</span>}<div><strong>{otherName || (isCreator ? "Buyer" : "Seller")}</strong><small>KAISALORA messages</small></div></div><button type="button" className="chat-more" onClick={blockedByMe ? unblockUser : blockUser} disabled={blocked && !blockedByMe}>{blockedByMe ? "Unblock" : blocked ? "Blocked" : "Block"}</button></div>
       {productContext && <Link className="chat-product-context" href={"/product/" + productContext.id}>
         {productContext.thumbnailUrl ? <img src={productContext.thumbnailUrl} alt="" /> : <span className="chat-product-placeholder">K.</span>}
         <span><small>{contextPending ? "YOUR MESSAGE WILL INCLUDE THIS PRODUCT" : "PRODUCT CONTEXT"}</small><strong>{productContext.title}</strong><em>View product ↗</em></span>
