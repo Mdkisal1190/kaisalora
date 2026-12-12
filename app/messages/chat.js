@@ -33,17 +33,29 @@ export default function Chat({ conversationId, currentUserId, otherName, otherAv
     setMessages(withLinks);
   }
 
+  async function markIncomingMessagesRead(client) {
+    const { error } = await client.from("messages").update({ read_at: new Date().toISOString() })
+      .eq("conversation_id", conversationId)
+      .neq("sender_id", currentUserId)
+      .is("read_at", null);
+    if (error) {
+      setNotice("Messages loaded, but read status could not be updated. Please refresh and try again.");
+    }
+    await refreshMessages(client);
+  }
+
   useEffect(() => {
     const client = createClient();
     supabaseRef.current = client;
-    client.from("messages").update({ read_at: new Date().toISOString() })
-      .eq("conversation_id", conversationId).neq("sender_id", currentUserId).is("read_at", null)
-      .then(async ({ error }) => {
-        if (error) setNotice("Messages loaded, but read status could not be updated. Please refresh and try again.");
-        await refreshMessages(client);
-      });
+    markIncomingMessagesRead(client);
     const channel = client.channel("conversation-" + conversationId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, () => refreshMessages(client))
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + conversationId }, (payload) => {
+        if (payload.eventType === "INSERT" && payload.new?.sender_id !== currentUserId) {
+          markIncomingMessagesRead(client);
+        } else {
+          refreshMessages(client);
+        }
+      })
       .subscribe();
     async function checkConversationBlock() {
       const { data: conversation } = await client.from("conversations")
