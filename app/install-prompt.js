@@ -7,6 +7,10 @@ export default function InstallPrompt() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    setInstalled(standalone);
+
     const onBeforeInstallPrompt = (event) => {
       event.preventDefault();
       setInstallEvent(event);
@@ -24,18 +28,26 @@ export default function InstallPrompt() {
     };
   }, []);
 
-  if (!installEvent || installed) return null;
+  if (installed) return null;
 
   const install = async () => {
-    await installEvent.prompt();
-    await installEvent.userChoice;
-    setInstallEvent(null);
+    if (installEvent) {
+      await installEvent.prompt();
+      await installEvent.userChoice;
+      setInstallEvent(null);
+      return;
+    }
+
+    window.alert(
+      "To install KAISALORA: open your browser menu (⋮), then choose 'Install app' or 'Add to Home screen'."
+    );
   };
 
   return (
     <button
       type="button"
       onClick={install}
+      aria-label="Install KAISALORA app"
       style={{
         position: "fixed",
         right: "16px",
