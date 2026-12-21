@@ -1,5 +1,7 @@
 import "./globals.css";
 import { CurrencyProvider } from "@/components/currency-provider";
+import ServiceWorkerRegister from "./service-worker-register";
+import InstallPrompt from "./install-prompt";
 
 export const metadata = {
   title: "KAISALORA — Create. Discover. Sell.",
@@ -8,7 +10,12 @@ export const metadata = {
   applicationName: "KAISALORA",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -26,7 +33,11 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body><CurrencyProvider>{children}</CurrencyProvider></body>
+      <body>
+        <ServiceWorkerRegister />
+        <InstallPrompt />
+        <CurrencyProvider>{children}</CurrencyProvider>
+      </body>
     </html>
   );
 }
